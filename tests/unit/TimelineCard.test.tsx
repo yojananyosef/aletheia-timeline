@@ -2,6 +2,7 @@ import { render, screen, fireEvent } from '@testing-library/react'
 import { describe, it, expect } from 'vitest'
 import TimelineCard from '@/features/timeline/TimelineCard'
 import { I18nProvider } from '@/i18n/context'
+import { FavoritesProvider } from '@/features/favorites/FavoritesContext'
 
 const mockEvent = {
   id: '1',
@@ -17,7 +18,11 @@ const mockEvent = {
 }
 
 function renderWithI18n(ui: React.ReactNode, locale: 'es' | 'en' = 'es') {
-  return render(<I18nProvider initialLocale={locale}>{ui}</I18nProvider>)
+  return render(
+    <I18nProvider initialLocale={locale}>
+      <FavoritesProvider>{ui}</FavoritesProvider>
+    </I18nProvider>
+  )
 }
 
 describe('TimelineCard', () => {

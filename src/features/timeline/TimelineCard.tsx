@@ -1,12 +1,14 @@
 "use client";
 
 import { motion, AnimatePresence } from "framer-motion";
-import { Book, Quote, Info, X, ExternalLink } from "lucide-react";
+import { Book, Quote, Info, X, ExternalLink, Star } from "lucide-react";
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "@/i18n/context";
 import { translateCategory, formatDateString } from "@/i18n/utils";
 import { getLocalizedEvent } from "@/i18n/content";
+import { useFavorites } from "@/features/favorites/FavoritesContext";
+import { highlight } from "@/features/search/SearchBar";
 
 interface BiblicalEvent {
   id: string;
@@ -35,12 +37,15 @@ interface BiblicalEvent {
 interface TimelineCardProps {
   event: BiblicalEvent;
   index: number;
+  searchQuery?: string;
 }
 
-export default function TimelineCard({ event, index }: TimelineCardProps) {
+export default function TimelineCard({ event, index, searchQuery = "" }: TimelineCardProps) {
   const { locale, t } = useTranslation();
+  const { isFavorite, toggle } = useFavorites();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const fav = isFavorite(event.id);
 
   useEffect(() => {
     setMounted(true);
@@ -64,7 +69,7 @@ export default function TimelineCard({ event, index }: TimelineCardProps) {
         className="snap-center shrink-0 w-[85vw] md:w-[60vw] lg:w-[45vw] min-h-[320px] h-auto flex flex-col gap-3 self-center overflow-visible"
       >
         {/* PHASE 1: ATTENTION (Date & Title) */}
-        <header data-aida="attention" className="flex flex-col gap-2 shrink-0 min-h-0 overflow-visible pt-1">
+        <header data-aida="attention" className="relative flex flex-col gap-2 shrink-0 min-h-0 overflow-visible pt-1">
           <span className="text-xl md:text-2xl font-black bg-intent-action inline-block self-start px-3 py-1.5 border-structure border-black shadow-hard">
             {displayDate}
           </span>
@@ -72,8 +77,16 @@ export default function TimelineCard({ event, index }: TimelineCardProps) {
             style={{ display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'visible' } as React.CSSProperties}
             className="text-2xl md:text-3xl lg:text-4xl leading-[1.08] tracking-[-0.02em] text-text-main wrap-break-word uppercase font-black hyphens-auto overflow-visible pt-1 pb-1"
           >
-            {displayTitle}
+            {searchQuery ? highlight(displayTitle, searchQuery) : displayTitle}
           </h2>
+          <button
+            onClick={(e) => { e.stopPropagation(); toggle(event.id); }}
+            aria-label={fav ? "Quitar de favoritos" : "Añadir a favoritos"}
+            aria-pressed={fav}
+            className={`absolute -top-2 -right-2 p-2 border-2 border-black shadow-hard transition-colors ${fav ? "bg-black text-white" : "bg-white text-black hover:bg-black hover:text-white"}`}
+          >
+            <Star className={`size-4 ${fav ? "fill-white" : ""}`} />
+          </button>
         </header>
 
         {/* PHASE 2: INTEREST (Description) */}
@@ -92,7 +105,7 @@ export default function TimelineCard({ event, index }: TimelineCardProps) {
           </div>
            
           <p className="text-sm md:text-[15px] leading-[1.7] tracking-[0.01em] word-spacing-[0.08em] text-text-main font-medium wrap-break-word hyphens-auto">
-            {displayDescription}
+            {searchQuery ? highlight(displayDescription, searchQuery) : displayDescription}
             {localized._fallback && locale === 'es' && (
               <span className="ml-2 inline-flex text-[9px] font-black tracking-widest uppercase bg-black text-white px-1.5 py-0.5 align-middle" title={t("card.untranslatedTooltip")}>
                 {t("card.untranslatedBadge")}
@@ -122,12 +135,22 @@ export default function TimelineCard({ event, index }: TimelineCardProps) {
                 exit={{ scale: 0.9, opacity: 0, y: 20 }}
                 className="relative w-full max-w-4xl bg-canvas border-structure border-black shadow-hard flex flex-col md:flex-row overflow-hidden max-h-[90vh] z-10"
               >
-                <button 
-                  onClick={() => setIsModalOpen(false)}
-                  className="absolute top-4 right-4 p-2 bg-white border-2 border-black shadow-hard hover:bg-intent-danger hover:text-white transition-all z-110"
-                >
-                  <X className="w-8 h-8" />
-                </button>
+                <div className="absolute top-4 right-4 flex gap-2 z-110">
+                  <button
+                    onClick={() => toggle(event.id)}
+                    className={`p-2 border-2 border-black shadow-hard transition-colors ${fav ? "bg-black text-white" : "bg-white text-black hover:bg-black hover:text-white"}`}
+                    aria-label={fav ? "Quitar favorito" : "Añadir favorito"}
+                    aria-pressed={fav}
+                  >
+                    <Star className={`size-6 ${fav ? "fill-white" : ""}`} />
+                  </button>
+                  <button 
+                    onClick={() => setIsModalOpen(false)}
+                    className="p-2 bg-white border-2 border-black shadow-hard hover:bg-intent-danger hover:text-white transition-all"
+                  >
+                    <X className="size-8" />
+                  </button>
+                </div>
 
                 {/* Image Section - placeholder adaptativo (sin externas). Futuro: /images/{slug}.jpg */}
                 <div className="w-full md:w-[42%] lg:w-[420px] shrink-0 bg-white flex items-center justify-center border-b-4 md:border-b-0 md:border-r-4 border-black p-6 md:p-8 min-h-[220px] md:min-h-[420px] aspect-[16/10] md:aspect-auto">

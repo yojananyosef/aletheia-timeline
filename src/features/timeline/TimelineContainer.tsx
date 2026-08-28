@@ -9,6 +9,12 @@ import Link from "next/link";
 import TimeScale from "./TimeScale";
 import { useTranslation } from "@/i18n/context";
 import { translateEra } from "@/i18n/utils";
+import { getLocalizedEvent } from "@/i18n/content";
+import { translateCategory } from "@/i18n/utils";
+import { FavoritesProvider, useFavorites } from "@/features/favorites/FavoritesContext";
+import { FavoritesDrawer } from "@/features/favorites/FavoritesDrawer";
+import SearchBar from "@/features/search/SearchBar";
+import { Star } from "lucide-react";
 function cn(...inputs: (string | false | null | undefined)[]) {
   return inputs.filter(Boolean).join(" ");
 }
@@ -45,8 +51,9 @@ interface Era {
 
 type ViewMode = "eras" | "timeline";
 
-export default function TimelineContainer() {
+function TimelineContainerInner() {
   const { t, locale } = useTranslation();
+  const { favorites } = useFavorites();
   const [events, setEvents] = useState<BiblicalEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [viewMode, setViewMode] = useState<ViewMode>("eras");
@@ -54,6 +61,9 @@ export default function TimelineContainer() {
   const [currentYear, setCurrentYear] = useState<number>(0);
   const [scrollPercent, setScrollPercent] = useState<number>(0);
   const [isCalmMode, setIsCalmMode] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const [showFavorites, setShowFavorites] = useState(false);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const activeIndexRef = useRef<number>(0); // Track active index efficiently without state lag
@@ -108,6 +118,35 @@ export default function TimelineContainer() {
     return Array.from(eraMap.values());
   }, [events]);
 
+  const filteredEvents = useMemo(() => {
+    let filtered = events;
+    if (favoritesOnly) {
+      filtered = filtered.filter((e) => favorites.has(e.id));
+    }
+    if (searchQuery.trim()) {
+      const q = searchQuery.trim().toLowerCase();
+      filtered = filtered.filter((e) => {
+        const localized = getLocalizedEvent(e as any, locale) as BiblicalEvent;
+        const cat = translateCategory(e.category, locale).toLowerCase();
+        const hay = `${localized.title} ${localized.description} ${e.verse} ${cat}`.toLowerCase();
+        return hay.includes(q);
+      });
+    }
+    return filtered;
+  }, [events, searchQuery, favoritesOnly, locale, favorites]);
+
+  const filteredEras = useMemo(() => {
+    if (!searchQuery.trim() && !favoritesOnly) return eras;
+    // Build set of categories present in filteredEvents
+    const cats = new Set(filteredEvents.map((e) => e.category));
+    return eras
+      .map((era) => ({
+        ...era,
+        periods: era.periods.filter((p) => cats.has(p.name)),
+      }))
+      .filter((era) => era.periods.length > 0);
+  }, [eras, filteredEvents, searchQuery, favoritesOnly]);
+
   useEffect(() => {
     async function fetchEvents() {
       try {
@@ -132,7 +171,7 @@ export default function TimelineContainer() {
 
   // Progress + wheel horizontal — con poll para esperar montaje tras motion
   useEffect(() => {
-    if (viewMode !== "timeline" || events.length === 0) return;
+    if (viewMode !== "timeline" || filteredEvents.length === 0) return;
 
     let container: HTMLDivElement | null = containerRef.current;
 
@@ -162,10 +201,10 @@ export default function TimelineContainer() {
       const raw = denom > 0 ? scrollLeft / denom : 0;
       const progress = Number.isFinite(raw) ? Math.min(1, Math.max(0, raw)) : 0;
       setScrollPercent(progress);
-      if (events.length > 1) {
-        const approxIdx = Math.round(progress * (events.length - 1));
-        const clamped = Math.min(events.length - 1, Math.max(0, approxIdx));
-        const ev = events[clamped];
+      if (filteredEvents.length > 1) {
+        const approxIdx = Math.round(progress * (filteredEvents.length - 1));
+        const clamped = Math.min(filteredEvents.length - 1, Math.max(0, approxIdx));
+        const ev = filteredEvents[clamped];
         if (ev && clamped !== activeIndexRef.current) {
           activeIndexRef.current = clamped;
           setActiveEra(ev.era);
@@ -201,11 +240,11 @@ export default function TimelineContainer() {
       window.cancelAnimationFrame(raf);
     };
   }
-  }, [events, viewMode]);
+  }, [filteredEvents, viewMode]);
 
   // Active card via IntersectionObserver + fallback scan (funciona con drag/swipe)
   useEffect(() => {
-    if (viewMode !== "timeline" || events.length === 0) return;
+    if (viewMode !== "timeline" || filteredEvents.length === 0) return;
     let container: HTMLDivElement | null = containerRef.current;
     if (!container) {
       let c = 0;
@@ -229,8 +268,8 @@ export default function TimelineContainer() {
       const viewportCenter = container.getBoundingClientRect().left + container.offsetWidth / 2;
       let bestIdx = activeIndexRef.current;
       let minDist = Infinity;
-      for (let i = 0; i < events.length; i++) {
-        const el = document.getElementById(`event-${events[i].id}`);
+      for (let i = 0; i < filteredEvents.length; i++) {
+        const el = document.getElementById(`event-${filteredEvents[i].id}`);
         if (!el) continue;
         const r = el.getBoundingClientRect();
         if (r.right < -400 || r.left > window.innerWidth + 400) continue;
@@ -240,11 +279,11 @@ export default function TimelineContainer() {
       }
       if (bestIdx !== activeIndexRef.current) {
         activeIndexRef.current = bestIdx;
-        const ev = events[bestIdx];
+        const ev = filteredEvents[bestIdx];
         if (ev) { setActiveEra(ev.era); setCurrentYear(ev.year); }
-      } else if (events[bestIdx]) {
+      } else if (filteredEvents[bestIdx]) {
         // asegura que año/era estén sincronizados aunque índice no cambie (carga inicial)
-        const ev = events[bestIdx];
+        const ev = filteredEvents[bestIdx];
         setActiveEra(ev.era);
         setCurrentYear(ev.year);
       }
@@ -263,11 +302,11 @@ export default function TimelineContainer() {
         });
         if (bestEntry) {
           const id = (bestEntry.target as HTMLElement).id.replace("event-", "");
-          const idx = events.findIndex((ev) => ev.id === id);
+          const idx = filteredEvents.findIndex((ev) => ev.id === id);
           if (idx !== -1 && idx !== activeIndexRef.current) {
             activeIndexRef.current = idx;
-            setActiveEra(events[idx].era);
-            setCurrentYear(events[idx].year);
+            setActiveEra(filteredEvents[idx].era);
+            setCurrentYear(filteredEvents[idx].year);
           }
         }
       },
@@ -280,7 +319,7 @@ export default function TimelineContainer() {
 
     // observa todos los cards
     let observed = 0;
-    events.forEach((ev) => {
+    filteredEvents.forEach((ev) => {
       const el = document.getElementById(`event-${ev.id}`);
       if (el) { observer.observe(el); observed++; }
     });
@@ -306,16 +345,16 @@ export default function TimelineContainer() {
       if (fallbackRaf) window.cancelAnimationFrame(fallbackRaf);
     };
   }
-  }, [events, viewMode]);
+  }, [filteredEvents, viewMode]);
 
   const handleSelectEra = (eventId: string) => {
     setViewMode("timeline");
     
     // Encontrar índice y actualizar ref inmediatamente
-    const index = events.findIndex(e => e.id === eventId);
+    const index = filteredEvents.findIndex(e => e.id === eventId);
     if (index !== -1) {
       activeIndexRef.current = index;
-      const initialEvent = events[index];
+      const initialEvent = filteredEvents[index];
       setCurrentYear(initialEvent.year);
       setActiveEra(initialEvent.era);
     }
@@ -350,10 +389,10 @@ export default function TimelineContainer() {
 
       // Limites
       if (nextIndex < 0) nextIndex = 0;
-      if (nextIndex >= events.length) nextIndex = events.length - 1;
+      if (nextIndex >= filteredEvents.length) nextIndex = filteredEvents.length - 1;
 
       // 1. Actualizar estado VISUAL inmediatamente (sin esperar scroll)
-      const targetEvent = events[nextIndex];
+      const targetEvent = filteredEvents[nextIndex];
       if (targetEvent) {
         setCurrentYear(targetEvent.year);
         setActiveEra(targetEvent.era);
@@ -445,7 +484,32 @@ export default function TimelineContainer() {
         )}
       </nav>
 
-      {/* Eliminamos el botón fijo de antes ya que ahora está en la nav */}
+      {/* Search + Favorites bar — below fixed nav, before content */}
+      <div className={cn("fixed top-[72px] md:top-[88px] left-0 right-0 z-40 px-4 md:px-6 flex flex-col md:flex-row gap-2 md:gap-3 items-stretch md:items-center transition-opacity duration-700", isCalmMode && "opacity-0 pointer-events-none")}>
+        <div className="flex-1 max-w-[640px]">
+          <SearchBar value={searchQuery} onChange={setSearchQuery} count={filteredEvents.length} total={events.length} placeholder={locale === "es" ? "Buscar por título, descripción o versículo..." : "Search by title, description or verse..."} />
+        </div>
+        <div className="flex gap-2 shrink-0">
+          <button
+            onClick={() => setFavoritesOnly(!favoritesOnly)}
+            aria-pressed={favoritesOnly}
+            className={cn("px-4 py-2.5 border-2 border-black shadow-hard text-xs font-black uppercase tracking-widest flex items-center gap-2 min-h-[44px]", favoritesOnly ? "bg-black text-white" : "bg-white text-black hover:bg-black hover:text-white")}
+          >
+            <Star className={`size-4 ${favoritesOnly ? "fill-white" : ""}`} />
+            <span className="hidden sm:inline">{favoritesOnly ? (locale === "es" ? "Todos" : "All") : (locale === "es" ? "Favoritos" : "Favorites")}</span>
+            <span className="bg-white text-black text-[10px] px-1.5 py-0.5 border border-black">{favorites.size}</span>
+          </button>
+          <button
+            onClick={() => setShowFavorites(true)}
+            className="px-4 py-2.5 bg-white border-2 border-black shadow-hard text-xs font-black uppercase tracking-widest flex items-center gap-2 min-h-[44px] hover:bg-black hover:text-white"
+          >
+            <Star className="size-4" />
+            <span className="hidden sm:inline">{locale === "es" ? "Ver" : "View"}</span> ({favorites.size})
+          </button>
+        </div>
+      </div>
+
+      <FavoritesDrawer open={showFavorites} onClose={() => setShowFavorites(false)} events={events.map((e) => { const loc = getLocalizedEvent(e as any, locale) as BiblicalEvent; return { id: e.id, title: loc.title, date: e.date }; })} />
 
       <AnimatePresence mode="wait">
         {viewMode === "eras" ? (
@@ -454,9 +518,19 @@ export default function TimelineContainer() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
-            className="flex-1 flex flex-col pt-20 md:pt-24 pb-4 min-h-0 overflow-hidden"
+            className="flex-1 flex flex-col pt-32 md:pt-36 pb-4 min-h-0 overflow-hidden"
           >
-            <EraSelector eras={eras} onSelectEra={handleSelectEra} />
+            {filteredEras.length === 0 ? (
+              <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
+                <p className="text-lg font-black uppercase tracking-tighter"> {locale === "es" ? "Sin resultados" : "No results"} </p>
+                <p className="text-sm opacity-60 mt-2 max-w-[40ch]">{locale === "es" ? `No hay eras con "${searchQuery}"${favoritesOnly ? " en favoritos" : ""}.` : `No eras match "${searchQuery}"${favoritesOnly ? " in favorites" : ""}.`}</p>
+                <button onClick={() => { setSearchQuery(""); setFavoritesOnly(false); }} className="mt-4 px-6 py-3 bg-black text-white border-2 border-black shadow-hard text-xs font-black uppercase tracking-widest">
+                  {locale === "es" ? "Limpiar filtros" : "Clear filters"}
+                </button>
+              </div>
+            ) : (
+              <EraSelector eras={filteredEras} onSelectEra={handleSelectEra} />
+            )}
           </motion.div>
         ) : (
           <motion.div
@@ -464,7 +538,7 @@ export default function TimelineContainer() {
             initial={{ opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 1.02 }}
-            className="flex-1 flex flex-col min-h-0 pt-20 md:pt-24"
+            className="flex-1 flex flex-col min-h-0 pt-32 md:pt-36"
           >
             {/* Timeline Scrollable Area — centered in usable viewport (minus topbar + footer) */}
             <div 
@@ -475,15 +549,25 @@ export default function TimelineContainer() {
               )}
               style={{ overflowY: 'visible' }}
             >
-              {events.map((event, index) => (
+              {filteredEvents.length === 0 ? (
+                <div className="flex-1 flex flex-col items-center justify-center p-8 text-center min-w-[60vw] mx-auto">
+                  <p className="text-lg font-black uppercase tracking-tighter">{locale === "es" ? "Sin resultados" : "No results"}</p>
+                  <p className="text-sm opacity-60 mt-2 max-w-[40ch]">{locale === "es" ? `Ningún evento coincide con "${searchQuery}"${favoritesOnly ? " en favoritos" : ""}.` : `No events match "${searchQuery}"${favoritesOnly ? " in favorites" : ""}.`}</p>
+                  <button onClick={() => { setSearchQuery(""); setFavoritesOnly(false); }} className="mt-4 px-6 py-3 bg-black text-white border-2 border-black shadow-hard text-xs font-black uppercase tracking-widest">
+                    {locale === "es" ? "Limpiar filtros" : "Clear filters"}
+                  </button>
+                </div>
+              ) : (
+                filteredEvents.map((event, index) => (
                 <div 
                   key={event.id} 
                   id={`event-${event.id}`}
                   className="snap-center relative z-10"
                 >
-                  <TimelineCard event={event} index={index} />
+                  <TimelineCard event={event} index={index} searchQuery={searchQuery} />
                 </div>
-              ))}
+                ))
+              )}
             </div>
 
             {/* TimeScale Component for Progression Sense */}
@@ -527,5 +611,13 @@ export default function TimelineContainer() {
         )}
       </AnimatePresence>
     </div>
+  );
+}
+
+export default function TimelineContainer() {
+  return (
+    <FavoritesProvider>
+      <TimelineContainerInner />
+    </FavoritesProvider>
   );
 }
