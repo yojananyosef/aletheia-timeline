@@ -249,17 +249,17 @@ Env: no requiere `.env`. Puerto por defecto 3000 (`next dev`).
 
 **Diseño:** ver `openspec/changes/complete-docs-and-i18n-spanish-default/specs/i18n/spec.md` y `design.md`.
 
-- **Infra ligera sin deps:** `src/i18n/config.ts` (`Locale='es'|'en'`, `defaultLocale='es'`), `src/i18n/dictionaries/{es,en}.ts` tipados `as const`, `src/i18n/context.tsx` (`I18nProvider`, `useTranslation`), `src/i18n/utils.ts` (`formatYear`, `formatDateString`, `translateEra/Category`), `src/i18n/content.ts` (localización incremental de 825 eventos, fallback con badge `EN`).
+- **Infra ligera sin deps:** `src/i18n/config.ts` (`Locale='es'|'en'`, `defaultLocale='es'`), `src/i18n/dictionaries/{es,en}.ts` tipados `as const`, `src/i18n/context.tsx` (`I18nProvider`, `useTranslation`), `src/i18n/utils.ts` (`formatYear`, `formatDateString`, `translateEra/Category`), `src/i18n/content.ts` + `src/i18n/content/{es,en}.json` (localización incremental de 825 eventos, fallback con badge `EN`, lazy JSON).
 - **Persistencia:** `localStorage('locale')` + `cookie NEXT_LOCALE` (1 año) + `document.documentElement.lang`. SSR: `layout.tsx` lee `cookies()` para `html lang` inicial sin mismatch.
 - **UI 100% localizada:** `page.tsx`, `EraSelector`, `TimelineCard` (modal labels), `TimelineContainer` (nav + tooltips), `TimeScale` (`a.C./d.C.` vs `BC/AD`, `Explorando la Historia` / `Exploring History`), `metadata` por locale.
-- **Datos:** `getLocalizedEvent(event, locale)` hace merge con overrides `content/es.json` (10 P0 de ejemplo: Adán, Caín, Abel…); resto fallback inglés con badge discreto. Traducción progresiva: añadir entrada en `src/i18n/content.ts` o futuro `content/es.json` no rompe build.
+- **Datos:** `getLocalizedEvent(event, locale)` hace merge con overrides `src/i18n/content/es.json` (3 revisados PoC: Adán `1016`, Caín `662`, Abel `663`); resto fallback inglés con badge `EN`. `scripts/translate-events.mjs --limit 50` genera borradores `draft`, `scripts/validate-i18n.mjs` reporta cobertura `translated/draft/reviewed`.
 - **Fechas:** `formatYear(-3899,'es') → "3899 a.C."`, `en → "3899 BC"`; `formatDateString("3899–2969 BC",'es') → "3899–2969 a.C."`.
 - **Selector:** `LanguageSwitcher` (`ES | EN`) en nav, `aria-label`, `aria-pressed`, teclado Enter/Space, sin recarga.
 - **Cómo añadir traducción:**
-  1. Edita `src/i18n/dictionaries/es.ts` + `en.ts` (ambos) — TS error si falta clave.
-  2. Para eventos, añade en `src/i18n/content.ts:contentEs["<id>"] = { title:"...", description:"..." }`.
-  3. Valida: `bun test` y `node scripts/validate-i18n.mjs` (si existe) chequea cobertura de categorías.
-  4. Prueba: cambia `ES↔EN` y verifica `TimeScale` y cards.
+  1. UI: edita `src/i18n/dictionaries/es.ts` + `en.ts` (ambos) — TS error si falta clave.
+  2. Eventos: `bun run i18n:translate --limit 10` (genera `draft` en `src/i18n/content/es.json`) o edita manual `es.json` (`"1016": {"title":"Adán","_status":"reviewed"}`).
+  3. Valida: `bun run i18n:coverage` / `bun run i18n:validate --strict` (chequea categorías/eras y orphans) + `bun test`.
+  4. Prueba: `bun dev` → cambia `ES↔EN` y verifica `TimeScale` y cards; badge `EN` desaparece al revisar.
 
 ---
 
@@ -271,13 +271,19 @@ biblical-timeline/
 ├── src/app/                 # App Router
 ├── src/features/timeline/   # Dominio timeline
 ├── src/data/events.json     # Fuente 825 eventos
-├── src/i18n/                # i18n (es default)
+├── src/i18n/
+│   ├── content/             # es.json (3 reviewed) + en.json
+│   ├── dictionaries/{es,en}.ts
+│   └── config/context/utils
 ├── src/styles/globals.css   # NAAS tokens
 ├── tests/
 │   ├── unit/                # Vitest (TimelineCard, i18n)
 │   └── e2e/                 # Playwright (qa-*.mjs)
+├── scripts/
+│   ├── translate-events.mjs # batch MT mock → es.json draft
+│   └── validate-i18n.mjs    # coverage draft/reviewed
 ├── openspec/                # Spec-driven (proposal/specs/design/tasks)
-├── package.json             # Scripts: dev/build/test/test:e2e
+├── package.json             # Scripts: dev/build/test/i18n:*
 ├── tailwind.config.ts
 └── tsconfig.json            # paths @/* → src/*
 ```
@@ -299,7 +305,7 @@ biblical-timeline/
 
 - [x] Infra i18n `es` default + `en` secundario + README completo (este PR, `openspec/changes/complete-docs-and-i18n-spanish-default`).
 - [x] C replanteado: solo `/placeholder.svg` local, sin externas por copyright; carpeta `public/images/` para reemplazo 1 a 1 con imágenes propias.
-- [ ] A: Traducción progresiva de los 825 `fullArticle` (MT + curación humana, `src/i18n/content.ts`).
+- [ ] A: Traducción progresiva de los 825 `fullArticle` (MT + curación humana, `src/i18n/content/es.json` + `bun run i18n:translate`).
 - [ ] B: Migración a `app/[locale]` con `middleware.ts` para SEO `hreflang` por URL.
 - [ ] D: Búsqueda y favoritos (ver `index.html` legacy con `menu`, `favorites`, `search`).
 
@@ -318,6 +324,6 @@ MIT.
 Modern Next.js adaptation of the *Bible Prophecy Timeline* (`timeline.biblehistory.com`). Choose an Era → Period → scroll horizontally through events; `TimeScale` syncs with scroll, cards show date/title/category/description and a modal with full article, verse, scriptures and related events.
 
 - **Stack:** Next 16 / React 19 / Tailwind 3 / Framer Motion / Bun / Vitest + Playwright.
-- **Default language is Spanish (`es`), secondary English (`en`).** Use the `ES | EN` switcher in the nav. To contribute translations, edit `src/i18n/dictionaries/{es,en}.ts` and `src/i18n/content.ts`.
+- **Default language is Spanish (`es`), secondary English (`en`).** Use the `ES | EN` switcher in the nav. To contribute translations, edit `src/i18n/dictionaries/{es,en}.ts` and `src/i18n/content/es.json` (`bun run i18n:translate --limit 10`).
 - **Run:** `bun install && bun dev` → `http://localhost:3000/timeline`.
 

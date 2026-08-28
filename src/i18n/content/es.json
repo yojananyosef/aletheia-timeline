@@ -1,0 +1,29 @@
+{
+  "1016": {
+    "title": "Adán",
+    "description": "Su nombre significa «rojo» u «hombre». Es el primer hombre creado por Dios; su esposa fue Eva. Adán recibió autoridad sobre la tierra. El pecado entró por Adán y Eva al comer del fruto prohibido en el Jardín del Edén, su hogar perdido pero que será restaurado.",
+    "_status": "reviewed"
+  },
+  "662": {
+    "title": "Caín",
+    "description": "Significado: «trabajador del hierro» o «lanza». Fue el hijo mayor de Adán y Eva y el asesino de Abel. Trabajaba la tierra y ofreció sus productos a Dios. El Señor rechazó su ofrenda pero aceptó la de Abel.",
+    "_status": "reviewed"
+  },
+  "663": {
+    "title": "Abel",
+    "description": "Significado: «aliento». Fue el segundo hijo de Adán y Eva. Abel murió a manos de su hermano Caín cuando su sacrificio fue aceptado por Dios y el de su hermano no. Abel fue pastor.",
+    "_status": "reviewed"
+  },
+  "adam": {
+    "title": "Adán",
+    "_status": "reviewed"
+  },
+  "cain": {
+    "title": "Caín",
+    "_status": "reviewed"
+  },
+  "abel": {
+    "title": "Abel",
+    "_status": "reviewed"
+  }
+}

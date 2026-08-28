@@ -1,4 +1,6 @@
 import type { Locale } from "./config";
+import esJson from "./content/es.json";
+import enJson from "./content/en.json";
 
 // Event shape (subset) for localization purpose
 export interface LocalizableEvent {
@@ -16,57 +18,39 @@ export interface LocalizableEvent {
 }
 
 // Content overrides: id or slug -> partial event translation
-// For now skeleton with a few hand-picked examples. Expand incrementally.
-type ContentOverride = Partial<Pick<LocalizableEvent, "title" | "description" | "fullArticle" | "category" | "era" | "eraDescription">>;
+type ContentOverride = Partial<Pick<LocalizableEvent, "title" | "description" | "fullArticle" | "category" | "era" | "eraDescription">> & { _status?: "draft" | "reviewed" };
 
-// Hand-translated P0 examples in Spanish (proof of concept)
-// In production this would be a JSON file or CMS. Kept inline to avoid async import complexity.
-const contentEs: Record<string, ContentOverride> = {
-  // id-based overrides
-  "1016": {
-    title: "Adán",
-    description: "Su nombre significa «rojo» u «hombre». Es el primer hombre creado por Dios; su esposa fue Eva. Adán recibió autoridad sobre la tierra. El pecado entró por Adán y Eva al comer del fruto prohibido en el Jardín del Edén, su hogar perdido pero que será restaurado.",
-    // fullArticle intentionally left in English fallback to demonstrate fallback badge; add Spanish when available
-  },
-  "662": {
-    title: "Caín",
-    description: "Significado: «trabajador del hierro» o «lanza». Fue el hijo mayor de Adán y Eva y el asesino de Abel. Trabajaba la tierra y ofreció sus productos a Dios. El Señor rechazó su ofrenda pero aceptó la de Abel.",
-  },
-  "663": {
-    title: "Abel",
-    description: "Significado: «aliento». Fue el segundo hijo de Adán y Eva. Abel murió a manos de su hermano Caín cuando su sacrificio fue aceptado por Dios y el de su hermano no. Abel fue pastor.",
-  },
-  // slug-based fallback also supported
-  adam: { title: "Adán" },
-  cain: { title: "Caín" },
-  abel: { title: "Abel" },
-};
-
-const contentEn: Record<string, ContentOverride> = {
-  // English is source; no overrides needed but keep structure for symmetry
-};
+// JSON imported as Record<string, ContentOverride> with optional _status
+const contentEs = esJson as Record<string, ContentOverride>;
+const contentEn = enJson as Record<string, ContentOverride>;
 
 const contentByLocale: Record<Locale, Record<string, ContentOverride>> = {
   es: contentEs,
   en: contentEn,
 };
 
-export function getLocalizedEvent<T extends LocalizableEvent>(event: T, locale: Locale): T & { _fallback?: boolean; _locale: Locale } {
+// Helper para filtrar _status al aplicar override
+function stripStatus(override: ContentOverride): ContentOverride {
+  const { _status, ...rest } = override as ContentOverride & { _status?: string };
+  return rest;
+}
+
+export function getLocalizedEvent<T extends LocalizableEvent>(event: T, locale: Locale): T & { _fallback?: boolean; _locale: Locale; _status?: "draft" | "reviewed" } {
   if (locale === "en") {
     return { ...event, _locale: locale };
   }
   const overrides = contentByLocale[locale];
-  const byId = overrides[event.id];
-  const bySlug = event.slug ? overrides[event.slug] : undefined;
+  const byId = overrides[event.id] ? stripStatus(overrides[event.id]) : undefined;
+  const bySlug = event.slug && overrides[event.slug] ? stripStatus(overrides[event.slug]) : undefined;
   const merged = { ...(byId ?? {}), ...(bySlug ?? {}) } as ContentOverride;
+  // Also capture status for coverage/debug (prefiere byId status)
+  const status = (overrides[event.id] as ContentOverride & { _status?: string })?._status || (event.slug && (overrides[event.slug] as ContentOverride & { _status?: string })?._status) as "draft" | "reviewed" | undefined;
 
-  // If no override, return original with fallback flag false? For es, we fallback to en source.
-  // Detect if any translatable field is overridden; if not, mark fallback for UI badge
   const hasOverride = Object.keys(merged).length > 0;
   if (!hasOverride) {
     return { ...event, _fallback: locale === "es", _locale: locale };
   }
-  return { ...event, ...merged, _fallback: false, _locale: locale } as T & { _fallback?: boolean; _locale: Locale };
+  return { ...event, ...merged, _fallback: false, _locale: locale, _status: status } as T & { _fallback?: boolean; _locale: Locale; _status?: "draft" | "reviewed" };
 }
 
 export function localizeEvents<T extends LocalizableEvent>(events: T[], locale: Locale) {
@@ -82,5 +66,20 @@ export function hasTranslation(event: LocalizableEvent, locale: Locale): boolean
 export function getTranslationCoverage(events: LocalizableEvent[], locale: Locale) {
   const total = events.length;
   const translated = events.filter((e) => hasTranslation(e, locale)).length;
-  return { total, translated, coverage: total ? translated / total : 0 };
+  // Conteo draft vs reviewed basado en _status
+  let draft = 0;
+  let reviewed = 0;
+  if (locale !== "en") {
+    const o = contentByLocale[locale];
+    for (const ev of events) {
+      const entry = o[ev.id] || (ev.slug ? o[ev.slug] : undefined);
+      if (entry) {
+        const s = (entry as ContentOverride & { _status?: string })._status;
+        if (s === "draft") draft++;
+        else if (s === "reviewed") reviewed++;
+        else reviewed++; // sin status se considera reviewed (legacy)
+      }
+    }
+  }
+  return { total, translated, draft, reviewed, coverage: total ? translated / total : 0 };
 }

@@ -9,7 +9,10 @@
     "lint": "next lint",
     "test": "vitest",
     "test:e2e": "node tests/e2e/qa-timeline.mjs",
-    "test:e2e:all": "node tests/e2e/qa-timeline.mjs && node tests/e2e/qa-hover.mjs && node tests/e2e/qa-eras.mjs"
+    "test:e2e:all": "node tests/e2e/qa-timeline.mjs && node tests/e2e/qa-hover.mjs && node tests/e2e/qa-eras.mjs",
+    "i18n:translate": "node scripts/translate-events.mjs",
+    "i18n:coverage": "node scripts/validate-i18n.mjs",
+    "i18n:validate": "node scripts/validate-i18n.mjs --strict"
   },
   "dependencies": {
     "clsx": "^2.1.1",
