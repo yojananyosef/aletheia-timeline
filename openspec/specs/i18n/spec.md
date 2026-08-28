@@ -54,19 +54,19 @@ El sistema SHALL localizar formateo de años y nombres de Eras/Categorías.
 - **THEN** se ven “ERA DE LOS PATRIARCAS”, “ERA DE ISRAEL”, “ERA DE CRISTO” y “01 - PRIMERA GENERACIÓN”, etc., mapeadas desde el origen inglés (`AGE of PATRIARCHS` / `01 - FIRST GENERATION`) via diccionario de dominio; en `en` se ven los originales en inglés; el mapeo forzado de `TimelineContainer:70-79` respeta el locale
 
 ### Requirement: Localización de contenidos de eventos (825 entradas)
-El sistema SHALL soportar contenidos de eventos localizables sin mutar `events.json` en disco, con estrategia incremental y fallback.
+El sistema SHALL soportar contenidos de eventos localizables sin mutar `events.json` en disco, con estrategia incremental y fallback, ahora con pipeline y cobertura medible.
 
 #### Scenario: Evento renderizado en idioma activo
 - **WHEN** `TimelineCard` muestra `event id=1016` (Adam) con `locale=es`
-- **THEN** si existe traducción, ve `title="Adán"`, `description` y `fullArticle` en español; si no, ve fallback inglés y un badge discreto “EN” indicando contenido aún no traducido; los campos `scriptures` y `verse` se mantienen como referencia canónica pero su label (“Escrituras”/“Scriptures”) sí está localizado
+- **THEN** si existe traducción en `src/i18n/content/es.json` con `_status` `draft` o `reviewed`, ve `title="Adán"` y `description`/`fullArticle` en español; si no, fallback inglés con badge `EN`
 
 #### Scenario: API y data layer con negociación de idioma
-- **WHEN** se llama `GET /api/events?lang=en` o sin param con `Accept-Language: es`
-- **THEN** el endpoint responde con el payload localizado (o con flag `locale` y `fallback`); `TimelineContainer` puede hidratar desde este endpoint o desde import estático envuelto por utilidad `getLocalizedEvents(locale)`
+- **WHEN** se llama `GET /api/events?lang=es` con `es.json` cargado
+- **THEN** el endpoint retorna payload donde `title/description/fullArticle` provienen de `es.json` si existen, manteniendo `verse` canónico
 
 #### Scenario: Proceso de traducción documentado
-- **WHEN** un contribuidor quiere añadir traducciones
-- **THEN** el README/i18n guide describe dónde editar (`src/i18n/dictionaries/content/es.json` o similar), cómo validar con `bun test` que no faltan claves, y que los 825 eventos pueden traducirse progresivamente sin bloquear release
+- **WHEN** un contribuidor quiere añadir 10 traducciones
+- **THEN** `README.md#i18n` describe `bun run i18n:translate --limit 10`, edición de `src/i18n/content/es.json`, `bun run i18n:coverage` y cómo promover de `draft` a `reviewed` sin requerir traducir los 825 de golpe
 
 ### Requirement: SEO y metadatos por locale
 El sistema SHALL emitir `html lang` dinámico, `metadata` localizada, y `hreflang`/`alternates` si se usan rutas por locale.
