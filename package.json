@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "vitest"
+    "test": "vitest",
+    "test:e2e": "node tests/e2e/qa-timeline.mjs",
+    "test:e2e:all": "node tests/e2e/qa-timeline.mjs && node tests/e2e/qa-hover.mjs && node tests/e2e/qa-eras.mjs"
   },
   "dependencies": {
     "clsx": "^2.1.1",
@@ -19,6 +21,7 @@
     "tailwind-merge": "^2.6.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.62.1",
     "@testing-library/jest-dom": "^6.10.0",
     "@testing-library/react": "^14.3.1",
     "@types/node": "^20.19.43",
