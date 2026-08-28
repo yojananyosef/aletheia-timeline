@@ -307,7 +307,11 @@ biblical-timeline/
 
 ## Licencia
 
-MIT — adaptar respetando fuentes originales (AmazingFacts, BibleHistory). Las imágenes son propiedad de sus autores.
+**Código:** MIT.
+
+**Textos bíblicos/datos:** `src/data/events.json` adapta cronologías y artículos de BibleHistory/AmazingFacts con fines educativos. Verifica las fuentes originales (`index.html` → FAQs y lista de fuentes) antes de uso comercial.
+
+**Imágenes:** solo `public/placeholder.svg` (propia, MIT, 3.2 KB) se distribuye actualmente. **No se usan ni se distribuyen imágenes externas** (`amazingfacts.org`) por copyright — se eliminó su consumo en `TimelineCard.tsx:133`. Futuras imágenes propias se añadirán 1 a 1 en `public/images/{slug}.jpg` (MIT/CC0) y se documentará su origen en `public/images/README.md`. Si aportas una imagen, asegúrate de tener derechos o usar CC0/Unsplash con atribución.
 
 ---
 
