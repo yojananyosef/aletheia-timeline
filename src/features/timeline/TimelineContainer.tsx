@@ -14,6 +14,7 @@ import { translateCategory } from "@/i18n/utils";
 import { FavoritesProvider, useFavorites } from "@/features/favorites/FavoritesContext";
 import { FavoritesDrawer } from "@/features/favorites/FavoritesDrawer";
 import SearchBar from "@/features/search/SearchBar";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 function cn(...inputs: (string | false | null | undefined)[]) {
   return inputs.filter(Boolean).join(" ");
 }
@@ -451,89 +452,122 @@ function TimelineContainerInner() {
       "relative flex-1 flex flex-col transition-colors duration-1000 overflow-hidden min-h-screen",
       isCalmMode ? "bg-stone-100" : "bg-canvas"
     )}>
-      {/* Navigation Bar — topbar integrado, search solo en timeline */}
+      {/* Navigation Bar — single line, search solo en timeline, tooltips shadcn */}
+      <TooltipProvider delayDuration={300}>
       <nav className={cn(
-        "fixed top-0 left-0 right-0 z-50 p-4 md:p-6 flex flex-col gap-3 transition-all duration-700",
+        "fixed top-0 left-0 right-0 z-50 p-3 md:p-4 flex items-center gap-2 md:gap-3 transition-all duration-700 overflow-x-auto no-scrollbar",
         isCalmMode ? "pointer-events-none" : "bg-canvas/80 backdrop-blur-xs border-b-structure border-black"
       )}>
-        <div className="flex justify-between items-center gap-2 md:gap-4">
-          <div className={cn("flex gap-2 md:gap-4 items-center transition-opacity duration-700", isCalmMode && "opacity-0")}>
-            <Link href={`/${locale}`} className="btn-secondary flex items-center gap-2 bg-white text-xs md:text-base">
-              <Home className="w-4 h-4 md:w-5 h-5" />
-              <span className="hidden sm:inline">{t("common.home")}</span>
-            </Link>
-            {viewMode === "timeline" && (
-              <button 
-                onClick={() => setViewMode("eras")}
-                className="btn-secondary flex items-center gap-2 bg-white text-xs md:text-base"
-              >
-                <LayoutGrid className="w-4 h-4 md:w-5 h-5" />
-                <span className="hidden sm:inline">{t("common.changeEra")}</span>
-              </button>
-            )}
-          </div>
-
+        <div className={cn("flex gap-2 items-center shrink-0 transition-opacity duration-700", isCalmMode && "opacity-0")}>
+          <Link href={`/${locale}`} className="btn-secondary flex items-center gap-2 bg-white text-xs md:text-sm px-3 md:px-4 py-2">
+            <Home className="w-4 h-4" />
+            <span className="hidden sm:inline">{t("common.home")}</span>
+          </Link>
           {viewMode === "timeline" && (
-            <div className="flex gap-2 md:gap-4 items-center">
-              <button 
-                onClick={() => scroll("left")}
-                className={cn("btn-secondary bg-white p-2 transition-opacity duration-700", isCalmMode && "opacity-0")}
-                aria-label={t("common.scrollLeft")}
-              >
-                <ChevronLeft className="w-5 h-5 md:w-6 h-6" />
-              </button>
-              <button 
-                onClick={() => scroll("right")}
-                className={cn("btn-secondary bg-white p-2 transition-opacity duration-700", isCalmMode && "opacity-0")}
-                aria-label={t("common.scrollRight")}
-              >
-                <ChevronRight className="w-5 h-5 md:w-6 h-6" />
-              </button>
-              
-              <button
-                onClick={() => setIsCalmMode(!isCalmMode)}
-                className={cn(
-                  "p-2 rounded-full border-2 border-black shadow-hard transition-all duration-500 group relative pointer-events-auto",
-                  isCalmMode 
-                    ? "bg-stone-800 text-stone-100 rotate-180 scale-110" 
-                    : "bg-white text-black hover:bg-intent-action hover:text-white"
-                )}
-                title={isCalmMode ? t("common.exitCalm") : t("common.enterCalm")}
-                aria-label={isCalmMode ? t("common.exitCalm") : t("common.enterCalm")}
-              >
-                {isCalmMode ? <EyeOff className="w-5 h-5 md:w-6 h-6" /> : <Wind className="w-5 h-5 md:w-6 h-6" />}
-              </button>
-            </div>
+            <button 
+              onClick={() => setViewMode("eras")}
+              className="btn-secondary flex items-center gap-2 bg-white text-xs md:text-sm px-3 md:px-4 py-2"
+            >
+              <LayoutGrid className="w-4 h-4" />
+              <span className="hidden sm:inline">{t("common.changeEra")}</span>
+            </button>
           )}
         </div>
 
         {viewMode === "timeline" && (
-          <div className={cn("flex flex-col sm:flex-row gap-2 sm:gap-3 items-stretch sm:items-center w-full transition-opacity duration-700", isCalmMode && "opacity-0")}>
-            <div className="flex-1 max-w-[560px]">
-              <SearchBar value={searchQuery} onChange={setSearchQuery} count={filteredEvents.length} total={events.length} placeholder={locale === "es" ? "Buscar por título, descripción o versículo..." : "Search by title, description or verse..."} />
+          <div className="flex-1 min-w-[180px] max-w-[380px] hidden md:block">
+            <SearchBar value={searchQuery} onChange={setSearchQuery} count={filteredEvents.length} total={events.length} placeholder={locale === "es" ? "Buscar..." : "Search..."} />
+          </div>
+        )}
+
+        {viewMode === "timeline" && (
+          <div className={cn("flex gap-2 items-center shrink-0 transition-opacity duration-700", isCalmMode && "opacity-0")}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  onClick={() => setFavoritesOnly(!favoritesOnly)}
+                  aria-pressed={favoritesOnly}
+                  className={cn("px-3 py-2 border-2 border-black shadow-hard text-xs font-black uppercase tracking-widest flex items-center gap-1.5 min-h-[40px]", favoritesOnly ? "bg-black text-white" : "bg-white text-black hover:bg-black hover:text-white")}
+                >
+                  {favoritesOnly ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                  <span className="hidden lg:inline">{favoritesOnly ? (locale === "es" ? "Todos" : "All") : (locale === "es" ? "Favoritos" : "Favorites")}</span>
+                  <span className={cn("text-[10px] px-1 py-0.5 border hidden sm:inline", favoritesOnly ? "bg-white text-black border-white" : "bg-black text-white border-black")}>{favorites.size}</span>
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" className="bg-black text-white border-black">
+                {favoritesOnly ? (locale === "es" ? "Mostrar todos" : "Show all") : (locale === "es" ? "Solo favoritos" : "Only favorites")}
+              </TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  onClick={() => setShowFavorites(true)}
+                  className="px-3 py-2 bg-white border-2 border-black shadow-hard text-xs font-black uppercase tracking-widest flex items-center gap-1.5 min-h-[40px] hover:bg-black hover:text-white"
+                >
+                  <Star className="size-4" />
+                  <span className="hidden sm:inline">{locale === "es" ? "Ver" : "View"}</span> ({favorites.size})
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" className="bg-black text-white border-black">
+                {locale === "es" ? "Ver favoritos" : "View favorites"}
+              </TooltipContent>
+            </Tooltip>
+            <div className="hidden sm:flex gap-2">
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button 
+                    onClick={() => scroll("left")}
+                    className="btn-secondary bg-white p-2"
+                    aria-label={t("common.scrollLeft")}
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent side="bottom">{t("common.scrollLeft")}</TooltipContent>
+              </Tooltip>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button 
+                    onClick={() => scroll("right")}
+                    className="btn-secondary bg-white p-2"
+                    aria-label={t("common.scrollRight")}
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent side="bottom">{t("common.scrollRight")}</TooltipContent>
+              </Tooltip>
             </div>
-            <div className="flex gap-2 shrink-0">
-              <button
-                onClick={() => setFavoritesOnly(!favoritesOnly)}
-                aria-pressed={favoritesOnly}
-                title={favoritesOnly ? (locale === "es" ? "Mostrar todos" : "Show all") : (locale === "es" ? "Solo favoritos" : "Only favorites")}
-                className={cn("px-4 py-2.5 border-2 border-black shadow-hard text-xs font-black uppercase tracking-widest flex items-center gap-2 min-h-[44px]", favoritesOnly ? "bg-black text-white" : "bg-white text-black hover:bg-black hover:text-white")}
-              >
-                {favoritesOnly ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-                <span className="hidden sm:inline">{favoritesOnly ? (locale === "es" ? "Mostrar todos" : "Show all") : (locale === "es" ? "Solo favoritos" : "Only favorites")}</span>
-                <span className={cn("text-[10px] px-1.5 py-0.5 border", favoritesOnly ? "bg-white text-black border-white" : "bg-black text-white border-black")}>{favorites.size}</span>
-              </button>
-              <button
-                onClick={() => setShowFavorites(true)}
-                className="px-4 py-2.5 bg-white border-2 border-black shadow-hard text-xs font-black uppercase tracking-widest flex items-center gap-2 min-h-[44px] hover:bg-black hover:text-white"
-              >
-                <Star className="size-4" />
-                <span className="hidden sm:inline">{locale === "es" ? "Ver" : "View"}</span> ({favorites.size})
-              </button>
-            </div>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  onClick={() => setIsCalmMode(!isCalmMode)}
+                  className={cn(
+                    "p-2 rounded-full border-2 border-black shadow-hard transition-all duration-500 group relative pointer-events-auto",
+                    isCalmMode 
+                      ? "bg-stone-800 text-stone-100 rotate-180 scale-110" 
+                      : "bg-white text-black hover:bg-intent-action hover:text-white"
+                  )}
+                  aria-label={isCalmMode ? t("common.exitCalm") : t("common.enterCalm")}
+                >
+                  {isCalmMode ? <EyeOff className="w-4 h-4" /> : <Wind className="w-4 h-4" />}
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" className="bg-black text-white border-black">
+                {isCalmMode ? t("common.exitCalm") : t("common.enterCalm")}
+              </TooltipContent>
+            </Tooltip>
+          </div>
+        )}
+
+        {/* Mobile search — hidden on desktop, shown when timeline on small */}
+        {viewMode === "timeline" && (
+          <div className="md:hidden absolute top-full left-0 right-0 p-3 bg-canvas/95 backdrop-blur-xs border-b-structure border-black">
+            <SearchBar value={searchQuery} onChange={setSearchQuery} count={filteredEvents.length} total={events.length} placeholder={locale === "es" ? "Buscar..." : "Search..."} />
           </div>
         )}
       </nav>
+      </TooltipProvider>
 
       <FavoritesDrawer open={showFavorites} onClose={() => setShowFavorites(false)} onSelect={handleSelectFavorite} events={events.map((e) => { const loc = getLocalizedEvent(e as any, locale) as BiblicalEvent; return { id: e.id, title: loc.title, date: e.date }; })} />
 
@@ -564,7 +598,7 @@ function TimelineContainerInner() {
             initial={{ opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 1.02 }}
-            className="flex-1 flex flex-col min-h-0 pt-40 md:pt-44"
+            className="flex-1 flex flex-col min-h-0 pt-32 md:pt-24"
           >
             {/* Timeline Scrollable Area — centered in usable viewport (minus topbar + footer) */}
             <div 
