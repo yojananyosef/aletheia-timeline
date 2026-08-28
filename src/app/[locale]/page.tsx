@@ -6,7 +6,7 @@ import { useTranslation } from "@/i18n/context";
 import LanguageSwitcher from "@/i18n/LanguageSwitcher";
 
 export default function Home() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   return (
     <div className="min-h-[100dvh] flex flex-col bg-[var(--bg-canvas)]">
       <div className="absolute top-4 right-4 z-10">
@@ -28,7 +28,7 @@ export default function Home() {
             {t("home.description")}
           </p>
 
-          <Link href="/timeline" data-cta="primary" className="text-lg md:text-xl !px-10 !py-6 group">
+          <Link href={`/${locale}/timeline`} data-cta="primary" className="text-lg md:text-xl !px-10 !py-6 group">
             {t("home.cta")} <ArrowRight className="w-6 h-6 group-hover:translate-x-1 transition-transform" />
           </Link>
         </div>

@@ -1,4 +1,12 @@
 import '@testing-library/jest-dom'
+import { vi } from 'vitest'
+
+// Mock next/navigation for LanguageSwitcher
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), prefetch: vi.fn() }),
+  usePathname: () => '/es',
+  useSearchParams: () => new URLSearchParams(),
+}))
 
 // Mock IntersectionObserver for framer-motion whileInView
 class MockIntersectionObserver implements IntersectionObserver {

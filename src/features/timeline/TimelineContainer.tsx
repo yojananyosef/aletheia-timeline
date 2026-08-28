@@ -396,7 +396,7 @@ export default function TimelineContainer() {
         isCalmMode ? "pointer-events-none" : "bg-canvas/80 backdrop-blur-sm border-b-structure border-black"
       )}>
         <div className={cn("flex gap-2 md:gap-4 transition-opacity duration-700", isCalmMode && "opacity-0")}>
-          <Link href="/" className="btn-secondary flex items-center gap-2 bg-white text-xs md:text-base">
+          <Link href={`/${locale}`} className="btn-secondary flex items-center gap-2 bg-white text-xs md:text-base">
             <Home className="w-4 h-4 md:w-5 h-5" />
             <span className="hidden sm:inline">{t("common.home")}</span>
           </Link>

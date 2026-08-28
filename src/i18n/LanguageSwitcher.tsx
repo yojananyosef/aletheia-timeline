@@ -2,11 +2,41 @@
 
 import { useTranslation } from "./context";
 import type { Locale } from "./config";
+import { useRouter, usePathname } from "next/navigation";
 
 export default function LanguageSwitcher({ className = "" }: { className?: string }) {
   const { locale, setLocale, t } = useTranslation();
+  const router = useRouter();
+  const pathname = usePathname();
 
   const isEs = locale === "es";
+
+  const handleSwitch = (newLocale: Locale) => {
+    setLocale(newLocale);
+    // Actualiza URL a /{locale}/... si estamos en ruta con locale
+    try {
+      const current = pathname || "/";
+      // Si pathname ya tiene locale prefix, reemplaza
+      if (current.startsWith("/es") || current.startsWith("/en")) {
+        const rest = current.replace(/^\/(es|en)(\/|$)/, "/");
+        // rest es "/..." o "/" ; construir nuevo path
+        const newPath = `/${newLocale}${rest === "/" ? "" : rest}`;
+        // Evita push si ya estamos en ese locale
+        if (!current.startsWith(`/${newLocale}`)) {
+          router.push(newPath || `/${newLocale}`);
+        }
+      } else {
+        // Fallback: si estamos en ruta sin locale (ej. / o /timeline legacy), prepend
+        if (current === "/" || current === "") {
+          router.push(`/${newLocale}`);
+        } else {
+          router.push(`/${newLocale}${current}`);
+        }
+      }
+    } catch {
+      // fallback solo cambia locale sin navegación
+    }
+  };
 
   return (
     <div
@@ -15,7 +45,7 @@ export default function LanguageSwitcher({ className = "" }: { className?: strin
       className={`inline-flex items-center border-2 border-black bg-white shadow-hard overflow-hidden ${className}`}
     >
       <button
-        onClick={() => setLocale("es" as Locale)}
+        onClick={() => handleSwitch("es" as Locale)}
         aria-pressed={isEs}
         aria-label={t("language.switchToSpanish")}
         title={t("language.switchToSpanish")}
@@ -27,7 +57,7 @@ export default function LanguageSwitcher({ className = "" }: { className?: strin
       </button>
       <div className="w-px self-stretch bg-black" aria-hidden="true" />
       <button
-        onClick={() => setLocale("en" as Locale)}
+        onClick={() => handleSwitch("en" as Locale)}
         aria-pressed={!isEs}
         aria-label={t("language.switchToEnglish")}
         title={t("language.switchToEnglish")}
