@@ -8,7 +8,6 @@ import { ChevronLeft, ChevronRight, Home, LayoutGrid, Wind, EyeOff } from "lucid
 import Link from "next/link";
 import TimeScale from "./TimeScale";
 import { useTranslation } from "@/i18n/context";
-import LanguageSwitcher from "@/i18n/LanguageSwitcher";
 import { translateEra } from "@/i18n/utils";
 function cn(...inputs: (string | false | null | undefined)[]) {
   return inputs.filter(Boolean).join(" ");
@@ -409,9 +408,6 @@ export default function TimelineContainer() {
               <span className="hidden sm:inline">{t("common.changeEra")}</span>
             </button>
           )}
-          <div className="hidden md:flex">
-            <LanguageSwitcher />
-          </div>
         </div>
 
         {viewMode === "timeline" && (
@@ -445,14 +441,6 @@ export default function TimelineContainer() {
             >
               {isCalmMode ? <EyeOff className="w-5 h-5 md:w-6 h-6" /> : <Wind className="w-5 h-5 md:w-6 h-6" />}
             </button>
-            <div className="md:hidden">
-              <LanguageSwitcher />
-            </div>
-          </div>
-        )}
-        {viewMode === "eras" && (
-          <div className="md:hidden flex items-center">
-            <LanguageSwitcher />
           </div>
         )}
       </nav>

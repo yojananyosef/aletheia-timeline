@@ -25,5 +25,14 @@
   "abel": {
     "title": "Abel",
     "_status": "reviewed"
+  },
+  "671": {
+    "title": "Matusalén",
+    "description": "Nombre significa «hijo de la jabalina». Fue hijo de Enoc y abuelo de Noé. Matusalén fue el hombre más longevo que haya vivido. Vivió 969 años y murió el año del diluvio.",
+    "_status": "reviewed"
+  },
+  "methuselah": {
+    "title": "Matusalén",
+    "_status": "reviewed"
   }
 }
