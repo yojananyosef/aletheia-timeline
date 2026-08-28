@@ -1,51 +1,118 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
 
-:root {
-  /* Design System Maestro — Neobrutalismo Accesible y Comercial (AIDA) */
-  --bg-canvas: #f5f5f0; /* Papel ahumado anti-Irlen (no #FFFDF5) */
-  --bg-surface: #ffffff;
-  --text-main: #1a1a18; /* Carbón 16.5:1 AAA, no #000 */
-  --text-muted: #575752;
-  --border-color: #1a1a18;
-  --border-main: 3px solid #1a1a18;
+@theme {
+  --color-canvas: #fffdf5;
+  --color-text-main: #121212;
+  --color-intent-action: #ffde59;
+  --color-intent-attention: #8850ff;
+  --color-intent-danger: #ff5252;
+  --color-intent-success: #00c853;
 
-  --accent-attention: #FFD23F;
-  --accent-desire: #FF6B6B;
-  --accent-interest: #74B9FF;
-  --accent-success: #2ECC71;
-  --accent-error: #DC2626;
+  --border-width-structure: 3px;
 
-  /* Aliases NAAS v2.1 para compat */
-  --intent-action: #FFD23F;
-  --intent-attention: #8850FF;
-  --intent-danger: #DC2626;
-  --intent-success: #2ECC71;
+  --shadow-hard: 4px 4px 0 #000;
+  --shadow-hard-hover: 6px 6px 0 #000;
+  --shadow-hard-active: 0px 0px 0 #000;
 
-  --border-width-desktop: 3px;
-  --border-width-mobile: 2px;
-  --radius-strict: 0px;
+  --font-display: var(--font-display), system-ui;
+  --font-body: var(--font-body), system-ui;
+}
 
-  --shadow-sm: 3px 3px 0px 0px var(--border-color);
-  --shadow-md: 5px 5px 0px 0px var(--border-color);
-  --shadow-lg: 8px 8px 0px 0px var(--border-color);
-  --shadow-active: 0px 0px 0px 0px var(--border-color);
+/*
+  The default border color has changed to `currentcolor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
 
-  --scale-ratio: 1.25;
-  --shadow-hard: 4px 4px 0 #1a1a18;
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+}
 
-  --font-display: 'Space Grotesk', 'Syne', sans-serif;
-  --font-body: 'Lexend', 'Inter', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+@utility btn-secondary {
+  background-color: var(--bg-surface);
+  border: var(--border-main);
+  box-shadow: var(--shadow-sm);
+  padding: 0.75rem 1.25rem;
+  font-weight: 700;
+  transition:
+    transform 0.12s,
+    box-shadow 0.12s,
+    background-color 0.12s;
+  min-height: 44px;
+  &:hover {
+    background-color: var(--border-color);
+    color: var(--bg-surface);
+    transform: translate(-1px, -1px);
+    box-shadow: var(--shadow-md);
+  }
+  &:active {
+    transform: translate(1px, 1px);
+    box-shadow: none;
+  }
+}
 
-  --line-height-body: 1.6;
-  --letter-spacing-body: 0.02em;
-  --word-spacing-body: 0.16em;
-  --max-width-text: 65ch;
+@utility no-scrollbar {
+  &::-webkit-scrollbar {
+    display: none;
+  }
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
 
-  --focus-outline: 3px solid var(--border-color);
-  --focus-offset: 4px;
+@layer utilities {
+  :root {
+    /* Design System Maestro — Neobrutalismo Accesible y Comercial (AIDA) */
+    --bg-canvas: #f5f5f0; /* Papel ahumado anti-Irlen (no #FFFDF5) */
+    --bg-surface: #ffffff;
+    --text-main: #1a1a18; /* Carbón 16.5:1 AAA, no #000 */
+    --text-muted: #575752;
+    --border-color: #1a1a18;
+    --border-main: 3px solid #1a1a18;
+
+    --accent-attention: #ffd23f;
+    --accent-desire: #ff6b6b;
+    --accent-interest: #74b9ff;
+    --accent-success: #2ecc71;
+    --accent-error: #dc2626;
+
+    /* Aliases NAAS v2.1 para compat */
+    --intent-action: #ffd23f;
+    --intent-attention: #8850ff;
+    --intent-danger: #dc2626;
+    --intent-success: #2ecc71;
+
+    --border-width-desktop: 3px;
+    --border-width-mobile: 2px;
+    --radius-strict: 0px;
+
+    --shadow-sm: 3px 3px 0px 0px var(--border-color);
+    --shadow-md: 5px 5px 0px 0px var(--border-color);
+    --shadow-lg: 8px 8px 0px 0px var(--border-color);
+    --shadow-active: 0px 0px 0px 0px var(--border-color);
+
+    --scale-ratio: 1.25;
+    --shadow-hard: 4px 4px 0 #1a1a18;
+
+    --font-display: 'Space Grotesk', 'Syne', sans-serif;
+    --font-body: 'Lexend', 'Inter', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+    --line-height-body: 1.6;
+    --letter-spacing-body: 0.02em;
+    --word-spacing-body: 0.16em;
+    --max-width-text: 65ch;
+
+    --focus-outline: 3px solid var(--border-color);
+    --focus-offset: 4px;
+  }
 }
 
 @layer base {
@@ -103,18 +170,6 @@
     [data-cta="primary"]:hover, [data-cta="primary"]:active { transform: none; box-shadow: var(--shadow-md); }
   }
 
-  .btn-secondary {
-    background-color: var(--bg-surface);
-    border: var(--border-main);
-    box-shadow: var(--shadow-sm);
-    padding: 0.75rem 1.25rem;
-    font-weight: 700;
-    transition: transform 0.12s, box-shadow 0.12s, background-color 0.12s;
-    min-height: 44px;
-  }
-  .btn-secondary:hover { background-color: var(--border-color); color: var(--bg-surface); transform: translate(-1px, -1px); box-shadow: var(--shadow-md); }
-  .btn-secondary:active { transform: translate(1px, 1px); box-shadow: none; }
-
   [data-aida="interest"] {
     background: var(--bg-surface);
     border: var(--border-main);
@@ -125,6 +180,4 @@
   ::-webkit-scrollbar { width: 12px; height: 12px; }
   ::-webkit-scrollbar-track { background: var(--bg-canvas); border-left: var(--border-main); }
   ::-webkit-scrollbar-thumb { background: var(--border-color); border: 2px solid var(--bg-canvas); }
-  .no-scrollbar::-webkit-scrollbar { display: none; }
-  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 }

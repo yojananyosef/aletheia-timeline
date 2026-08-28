@@ -14,7 +14,7 @@ export default function TimeScale({ currentYear, progress, era }: TimeScaleProps
   const { locale, t } = useTranslation();
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 h-14 md:h-16 bg-black text-white z-[60] flex flex-col border-t-4 border-intent-action">
+    <div className="fixed bottom-0 left-0 right-0 h-14 md:h-16 bg-black text-white z-60 flex flex-col border-t-4 border-intent-action">
       {/* Indicator Center Line */}
       <div className="absolute left-1/2 top-0 bottom-0 w-0.5 bg-intent-action z-10"></div>
 

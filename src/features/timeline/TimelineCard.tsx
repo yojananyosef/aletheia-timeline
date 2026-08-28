@@ -61,16 +61,16 @@ export default function TimelineCard({ event, index }: TimelineCardProps) {
         style={{ 
           transform: `rotate(${index % 3 === 0 ? '0.4deg' : index % 3 === 1 ? '-0.5deg' : '0.3deg'})`,
         }}
-        className="snap-center flex-shrink-0 w-[85vw] md:w-[60vw] lg:w-[45vw] min-h-[320px] h-auto flex flex-col gap-3 self-start overflow-visible"
+        className="snap-center shrink-0 w-[85vw] md:w-[60vw] lg:w-[45vw] min-h-[320px] h-auto flex flex-col gap-3 self-start overflow-visible"
       >
         {/* PHASE 1: ATTENTION (Date & Title) */}
-        <header data-aida="attention" className="flex flex-col gap-2 flex-shrink-0 min-h-0">
+        <header data-aida="attention" className="flex flex-col gap-2 shrink-0 min-h-0">
           <span className="text-xl md:text-2xl font-black bg-intent-action inline-block self-start px-3 py-1.5 border-structure border-black shadow-hard">
             {displayDate}
           </span>
           <h2 
             style={{ display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' } as React.CSSProperties}
-            className="text-2xl md:text-3xl lg:text-4xl leading-[0.9] text-text-main break-words uppercase font-black tracking-tighter hyphens-auto"
+            className="text-2xl md:text-3xl lg:text-4xl leading-[0.9] text-text-main wrap-break-word uppercase font-black tracking-tighter hyphens-auto"
           >
             {displayTitle}
           </h2>
@@ -80,18 +80,18 @@ export default function TimelineCard({ event, index }: TimelineCardProps) {
         <section 
           data-aida="interest"
           onClick={() => setIsModalOpen(true)}
-          className="flex flex-col gap-4 bg-white border-structure border-black shadow-hard p-5 md:p-7 cursor-pointer group hover:bg-canvas hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0_0_#000] active:translate-x-[1px] active:translate-y-[1px] active:shadow-[2px_2px_0_0_#000] transition-all duration-150 relative will-change-transform"
+          className="flex flex-col gap-4 bg-white border-structure border-black shadow-hard p-5 md:p-7 cursor-pointer group hover:bg-canvas hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0_0_#000] active:translate-x-px active:translate-y-px active:shadow-[2px_2px_0_0_#000] transition-all duration-150 relative will-change-transform"
         >
           <div className="absolute top-3 right-3 p-1.5 bg-white border-2 border-black shadow-hard group-hover:bg-intent-attention group-hover:text-white transition-all z-10">
             <Info className="w-4 h-4" />
           </div>
  
           <div className="flex items-center gap-2 text-intent-attention font-black uppercase tracking-widest text-[11px] md:text-xs pr-8">
-            <Book className="w-3.5 h-3.5 flex-shrink-0" />
+            <Book className="w-3.5 h-3.5 shrink-0" />
             <span className="truncate">{displayCategory}</span>
           </div>
            
-          <p className="text-sm md:text-[15px] leading-relaxed text-text-main font-medium break-words hyphens-auto">
+          <p className="text-sm md:text-[15px] leading-relaxed text-text-main font-medium wrap-break-word hyphens-auto">
             {displayDescription}
             {localized._fallback && locale === 'es' && (
               <span className="ml-2 inline-flex text-[9px] font-black tracking-widest uppercase bg-black text-white px-1.5 py-0.5 align-middle" title={t("card.untranslatedTooltip")}>
@@ -107,7 +107,7 @@ export default function TimelineCard({ event, index }: TimelineCardProps) {
       {mounted && createPortal(
         <AnimatePresence>
           {isModalOpen && (
-            <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 md:p-8 isolate">
+            <div className="fixed inset-0 z-9999 flex items-center justify-center p-4 md:p-8 isolate">
               <motion.div 
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -124,7 +124,7 @@ export default function TimelineCard({ event, index }: TimelineCardProps) {
               >
                 <button 
                   onClick={() => setIsModalOpen(false)}
-                  className="absolute top-4 right-4 p-2 bg-white border-2 border-black shadow-hard hover:bg-intent-danger hover:text-white transition-all z-[110]"
+                  className="absolute top-4 right-4 p-2 bg-white border-2 border-black shadow-hard hover:bg-intent-danger hover:text-white transition-all z-110"
                 >
                   <X className="w-8 h-8" />
                 </button>

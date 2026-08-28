@@ -393,7 +393,7 @@ export default function TimelineContainer() {
       {/* Navigation Bar */}
       <nav className={cn(
         "fixed top-0 left-0 right-0 z-50 p-4 md:p-6 flex justify-between items-center transition-all duration-700",
-        isCalmMode ? "pointer-events-none" : "bg-canvas/80 backdrop-blur-sm border-b-structure border-black"
+        isCalmMode ? "pointer-events-none" : "bg-canvas/80 backdrop-blur-xs border-b-structure border-black"
       )}>
         <div className={cn("flex gap-2 md:gap-4 transition-opacity duration-700", isCalmMode && "opacity-0")}>
           <Link href={`/${locale}`} className="btn-secondary flex items-center gap-2 bg-white text-xs md:text-base">
@@ -531,7 +531,7 @@ export default function TimelineContainer() {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  className="fixed inset-0 -z-20 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-stone-200 via-stone-100 to-stone-50"
+                  className="fixed inset-0 -z-20 bg-[radial-gradient(circle_at_center,var(--tw-gradient-stops))] from-stone-200 via-stone-100 to-stone-50"
                 />
               )}
             </AnimatePresence>
