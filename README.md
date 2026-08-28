@@ -44,13 +44,13 @@ Timeline interactivo que permite **elegir una Era → elegir un Periodo/Categor�
 | **ERA DE ISRAEL** | 05 Los Jueces · 06 Reino Unido · 07 Reino Dividido · 08 El Exilio | c. 1660 a.C. – c. 457 a.C. |
 | **ERA DE CRISTO** | 09 Vida de Cristo · 10 Iglesia Primitiva · 11 Edad Media · 12 La Reforma · 13 Profecías de Apocalipsis | c. 4 a.C. – presente/profecía |
 
-Cada **evento** (ej. `Adán`, `Diluvio`, `Abraham`) muestra: fecha (`3899 a.C.`), título, categoría, descripción, artículo completo (HTML), `verse`, `scriptures` (referencia + lista de versículos), `related` (links a otros slugs), `imageUrl`, y rango temporal `dates`.
+Cada **evento** (ej. `Adán`, `Diluvio`, `Abraham`) muestra: fecha (`3899 a.C.`), título, categoría, descripción, artículo completo (HTML), `verse`, `scriptures` (referencia + lista de versículos), `related` (links a otros slugs) y rango temporal `dates`. Las imágenes actuales usan `/placeholder.svg` local (ver `public/images/README.md`); reemplazo 1 a 1 con imágenes propias en `public/images/{slug}.jpg` está previsto, sin usar externas por copyright.
 
 ---
 
 ## Origen y precisión cronológica
 
-Basado en el *Bible Prophecy Timeline* (ver `index.html` legacy que contiene FAQs extensas y fuentes). La cronología usa **texto masorético**, genealogías de Génesis 5/11, y obras como *SDA Bible Commentary*, *Thiele – The Mysterious Numbers of the Hebrew Kings*, etc. La fecha de creación se sitúa c. **3900 a.C.** con margen ±1000 años reconocido por los autores. Este proyecto adapta los 825 eventos a JSON tipado para Next.js; las imágenes provienen de `amazingfacts.org` (URLs absolutas, algunas pueden requerir proxy).
+Basado en el *Bible Prophecy Timeline* (ver `index.html` legacy que contiene FAQs extensas y fuentes). La cronología usa **texto masorético**, genealogías de Génesis 5/11, y obras como *SDA Bible Commentary*, *Thiele – The Mysterious Numbers of the Hebrew Kings*, etc. La fecha de creación se sitúa c. **3900 a.C.** con margen ±1000 años reconocido por los autores. Este proyecto adapta los 825 eventos a JSON tipado para Next.js; las imágenes externas originales (`amazingfacts.org`) no se usan por copyright — se usa `/placeholder.svg` y se migrará a `public/images/{slug}.jpg` locales 1 a 1.
 
 ---
 
@@ -76,7 +76,7 @@ Basado en el *Bible Prophecy Timeline* (ver `index.html` legacy que contiene FAQ
 - Fondo decor `PATRIARCAS / ISRAEL / CRISTO` watermark traslúcido según `activeEra`.
 
 ### Card + Modal
-- `src/features/timeline/TimelineCard.tsx:201` — Card con `data-aida="attention"` (fecha + título) e `interest` (categoría + descripción), rotación leve `0.4deg/-0.5deg`, hover neobrutalista. Click abre modal portalizado con: imagen (`imageUrl` o `/placeholder.svg`), fecha·categoría, título, `fullArticle`/`description` (HTML), bloque `Versículo de Referencia`, lista `Escrituras` y chips `Eventos Relacionados`.
+- `src/features/timeline/TimelineCard.tsx:201` — Card con `data-aida="attention"` (fecha + título) e `interest` (categoría + descripción), rotación leve `0.4deg/-0.5deg`, hover neobrutalista. Click abre modal portalizado con: imagen local `/placeholder.svg` (futuro `/images/{slug}.jpg`), fecha·categoría, título, `fullArticle`/`description` (HTML), bloque `Versículo de Referencia`, lista `Escrituras` y chips `Eventos Relacionados`.
 
 ### API
 - `src/app/api/events/route.ts:17` — `GET /api/events` retorna 825 eventos ordenados por `year` asc. Soporta `?lang=es|en` (si se usa) para payload localizado con fallback.
@@ -298,10 +298,10 @@ biblical-timeline/
 ## Roadmap
 
 - [x] Infra i18n `es` default + `en` secundario + README completo (este PR, `openspec/changes/complete-docs-and-i18n-spanish-default`).
-- [ ] Traducción progresiva de los 825 `fullArticle` (MT + curación humana).
-- [ ] Migración opcional a `app/[locale]` con `middleware.ts` si se requiere SEO `hreflang` por URL.
-- [ ] Proxy/cache de `imageUrl` externas + `next/image` optimization.
-- [ ] Búsqueda y favoritos (ver `index.html` legacy con `menu`, `favorites`, `search`).
+- [x] C replanteado: solo `/placeholder.svg` local, sin externas por copyright; carpeta `public/images/` para reemplazo 1 a 1 con imágenes propias.
+- [ ] A: Traducción progresiva de los 825 `fullArticle` (MT + curación humana, `src/i18n/content.ts`).
+- [ ] B: Migración a `app/[locale]` con `middleware.ts` para SEO `hreflang` por URL.
+- [ ] D: Búsqueda y favoritos (ver `index.html` legacy con `menu`, `favorites`, `search`).
 
 ---
 

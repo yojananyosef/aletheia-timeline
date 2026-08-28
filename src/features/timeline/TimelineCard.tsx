@@ -129,12 +129,13 @@ export default function TimelineCard({ event, index }: TimelineCardProps) {
                   <X className="w-8 h-8" />
                 </button>
 
-                {/* Image Section - placeholder si no hay imageUrl */}
-                <div className="md:w-1/3 bg-black flex items-center justify-center border-b-4 md:border-b-0 md:border-r-4 border-black min-h-[200px] md:min-h-0">
+                {/* Image Section - solo placeholder local (sin externas por copyright). Futuro: /images/{slug}.jpg */}
+                <div className="md:w-1/3 bg-white flex items-center justify-center border-b-4 md:border-b-0 md:border-r-4 border-black min-h-[200px] md:min-h-0 p-8">
                   <img 
-                    src={event.imageUrl || "/placeholder.svg"} 
+                    src="/placeholder.svg" 
                     alt={displayTitle} 
-                    className={`w-full h-full object-cover ${event.imageUrl ? "opacity-80" : "opacity-60 object-contain p-8 bg-white"}`}
+                    className="w-full h-full object-contain opacity-60"
+                    loading="lazy"
                   />
                 </div>
 

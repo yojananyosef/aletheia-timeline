@@ -1,0 +1,1 @@
+# Carpeta para imágenes locales\n\nColoca aquí imágenes optimizadas por evento como `adam.jpg`, `cain.jpg`, etc.\n\nMientras no exista archivo local, TimelineCard usa `/placeholder.svg` para evitar copyright externo.
