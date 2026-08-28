@@ -1,38 +1,220 @@
-@import 'tailwindcss';
+@import "tailwindcss";
 
-@theme {
-  --color-canvas: #fffdf5;
-  --color-text-main: #121212;
-  --color-intent-action: #ffde59;
-  --color-intent-attention: #8850ff;
-  --color-intent-danger: #ff5252;
-  --color-intent-success: #00c853;
+@custom-variant dark (&:is(.dark *));
 
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  /* Neobrutal AIDA shadcn-mapped */
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-text-main: var(--text-main);
+  --color-intent-action: var(--intent-action);
+  --color-intent-attention: var(--intent-attention);
+  --color-intent-danger: var(--intent-danger);
+  --color-intent-success: var(--intent-success);
   --border-width-structure: 3px;
-
-  --shadow-hard: 4px 4px 0 #000;
-  --shadow-hard-hover: 6px 6px 0 #000;
-  --shadow-hard-active: 0px 0px 0 #000;
-
-  --font-display: var(--font-display), system-ui;
-  --font-body: var(--font-body), system-ui;
+  --shadow-hard: var(--shadow-hard);
+  --shadow-hard-hover: var(--shadow-hard-hover);
+  --shadow-hard-active: var(--shadow-hard-active);
+  --font-display: var(--font-display);
+  --font-body: var(--font-body);
 }
 
-/*
-  The default border color has changed to `currentcolor` in Tailwind CSS v4,
-  so we've added these compatibility styles to make sure everything still
-  looks the same as it did with Tailwind CSS v3.
+/* Shadcn preset b3SkOPb3w + Neobrutal AIDA — global, consistente, radius 0 */
+:root {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.841 0.238 128.85);
+  --primary-foreground: oklch(0.405 0.101 131.063);
+  --secondary: oklch(0.967 0.001 286.375);
+  --secondary-foreground: oklch(0.21 0.006 285.885);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.897 0.196 126.665);
+  --chart-2: oklch(0.768 0.233 130.85);
+  --chart-3: oklch(0.648 0.2 131.684);
+  --chart-4: oklch(0.532 0.157 131.589);
+  --chart-5: oklch(0.453 0.124 130.933);
+  --radius: 0;
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.648 0.2 131.684);
+  --sidebar-primary-foreground: oklch(0.986 0.031 120.757);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
 
-  If we ever want to remove these styles, we need to add an explicit border
-  color utility to any element that depends on these defaults.
-*/
+  /* === Neobrutalismo AIDA — derivado de shadcn para consistencia global === */
+  --bg-canvas: oklch(0.98 0.006 85); /* #f5f5f0 papel ahumado, no pure white */
+  --bg-surface: var(--card);
+  --text-main: var(--foreground); /* 16.5:1 AAA */
+  --text-muted: var(--muted-foreground);
+  --border-color: var(--foreground); /* negro neobrutal, no var(--border) gris claro */
+  --border-main: 3px solid var(--border-color);
+  --accent-attention: var(--primary); /* lime shadcn → AIDA Action */
+  --accent-interest: var(--chart-3);
+  --accent-desire: var(--chart-4);
+  --accent-success: var(--chart-1);
+  --accent-error: var(--destructive);
+  --intent-action: var(--primary);
+  --intent-attention: var(--sidebar-primary);
+  --intent-danger: var(--destructive);
+  --intent-success: var(--chart-1);
+  --border-width-desktop: 3px;
+  --border-width-mobile: 2px;
+  --radius-strict: 0px;
+  --shadow-sm: 3px 3px 0 0 var(--border-color);
+  --shadow-md: 5px 5px 0 0 var(--border-color);
+  --shadow-lg: 8px 8px 0 0 var(--border-color);
+  --shadow-active: 0 0 0 0 var(--border-color);
+  --shadow-hard: 4px 4px 0 var(--border-color);
+  --shadow-hard-hover: 6px 6px 0 var(--border-color);
+  --shadow-hard-active: 0 0 0 var(--border-color);
+  --scale-ratio: 1.25;
+  --font-display: 'Space Grotesk', 'Syne', sans-serif;
+  --font-body: 'Lexend', 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --line-height-body: 1.6;
+  --letter-spacing-body: 0.02em;
+  --word-spacing-body: 0.16em;
+  --max-width-text: 65ch;
+  --focus-outline: 3px solid var(--border-color);
+  --focus-offset: 4px;
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.768 0.233 130.85);
+  --primary-foreground: oklch(0.405 0.101 131.063);
+  --secondary: oklch(0.274 0.006 286.033);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.897 0.196 126.665);
+  --chart-2: oklch(0.768 0.233 130.85);
+  --chart-3: oklch(0.648 0.2 131.684);
+  --chart-4: oklch(0.532 0.157 131.589);
+  --chart-5: oklch(0.453 0.124 130.933);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.768 0.233 130.85);
+  --sidebar-primary-foreground: oklch(0.274 0.072 132.109);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+  /* Neobrutal dark — mantiene hard border pero adapta superficies */
+  --bg-canvas: oklch(0.18 0.006 85);
+  --bg-surface: var(--card);
+  --text-main: var(--foreground);
+  --text-muted: var(--muted-foreground);
+  --border-color: var(--foreground);
+  --accent-attention: var(--primary);
+  --accent-interest: var(--chart-3);
+  --accent-desire: var(--chart-4);
+  --accent-success: var(--chart-1);
+  --accent-error: var(--destructive);
+  --intent-action: var(--primary);
+  --intent-attention: var(--sidebar-primary);
+  --intent-danger: var(--destructive);
+  --intent-success: var(--chart-1);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-color) var(--bg-canvas);
+  }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-main);
+    font-family: var(--font-body), system-ui, sans-serif;
+    line-height: var(--line-height-body);
+    letter-spacing: var(--letter-spacing-body);
+    word-spacing: var(--word-spacing-body);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display), system-ui, sans-serif;
+    font-weight: 800;
+    text-transform: uppercase;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+  }
+  p { max-width: var(--max-width-text); text-align: left; }
+  :focus-visible { outline: var(--focus-outline); outline-offset: var(--focus-offset); }
+}
+
+/* Compat: Tailwind v4 border default is currentcolor, force shadcn border */
 @layer base {
   *,
   ::after,
   ::before,
   ::backdrop,
   ::file-selector-button {
-    border-color: var(--color-gray-200, currentcolor);
+    border-color: var(--border);
   }
 }
 
@@ -60,91 +242,14 @@
 }
 
 @utility no-scrollbar {
-  &::-webkit-scrollbar {
-    display: none;
-  }
+  &::-webkit-scrollbar { display: none; }
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
 
-@layer utilities {
-  :root {
-    /* Design System Maestro — Neobrutalismo Accesible y Comercial (AIDA) */
-    --bg-canvas: #f5f5f0; /* Papel ahumado anti-Irlen (no #FFFDF5) */
-    --bg-surface: #ffffff;
-    --text-main: #1a1a18; /* Carbón 16.5:1 AAA, no #000 */
-    --text-muted: #575752;
-    --border-color: #1a1a18;
-    --border-main: 3px solid #1a1a18;
-
-    --accent-attention: #ffd23f;
-    --accent-desire: #ff6b6b;
-    --accent-interest: #74b9ff;
-    --accent-success: #2ecc71;
-    --accent-error: #dc2626;
-
-    /* Aliases NAAS v2.1 para compat */
-    --intent-action: #ffd23f;
-    --intent-attention: #8850ff;
-    --intent-danger: #dc2626;
-    --intent-success: #2ecc71;
-
-    --border-width-desktop: 3px;
-    --border-width-mobile: 2px;
-    --radius-strict: 0px;
-
-    --shadow-sm: 3px 3px 0px 0px var(--border-color);
-    --shadow-md: 5px 5px 0px 0px var(--border-color);
-    --shadow-lg: 8px 8px 0px 0px var(--border-color);
-    --shadow-active: 0px 0px 0px 0px var(--border-color);
-
-    --scale-ratio: 1.25;
-    --shadow-hard: 4px 4px 0 #1a1a18;
-
-    --font-display: 'Space Grotesk', 'Syne', sans-serif;
-    --font-body: 'Lexend', 'Inter', system-ui, sans-serif;
-    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
-
-    --line-height-body: 1.6;
-    --letter-spacing-body: 0.02em;
-    --word-spacing-body: 0.16em;
-    --max-width-text: 65ch;
-
-    --focus-outline: 3px solid var(--border-color);
-    --focus-offset: 4px;
-  }
-}
-
-@layer base {
-  * { scrollbar-width: thin; scrollbar-color: var(--border-color) var(--bg-canvas); }
-  html { scroll-behavior: smooth; }
-  @media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
-    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
-  }
-  body {
-    background-color: var(--bg-canvas);
-    color: var(--text-main);
-    font-family: var(--font-body), system-ui, sans-serif;
-    line-height: var(--line-height-body);
-    letter-spacing: var(--letter-spacing-body);
-    word-spacing: var(--word-spacing-body);
-    -webkit-font-smoothing: antialiased;
-  }
-  h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-display), system-ui, sans-serif;
-    font-weight: 800;
-    text-transform: uppercase;
-    line-height: 0.95;
-    letter-spacing: -0.02em;
-  }
-  p { max-width: var(--max-width-text); text-align: left; }
-  :focus-visible { outline: var(--focus-outline); outline-offset: var(--focus-offset); }
-}
-
 @layer components {
   [data-cta="primary"] {
-    background-color: var(--accent-attention);
+    background-color: var(--intent-action);
     border: var(--border-main);
     box-shadow: var(--shadow-md);
     cursor: pointer;
