@@ -56,18 +56,48 @@ export default function SearchBar({ value, onChange, count, total, placeholder =
   );
 }
 
+function stripAccents(s: string) {
+  return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+
+function accentInsensitivePattern(query: string) {
+  const map: Record<string, string> = {
+    a: "[aáàäâãå]",
+    e: "[eéèëê]",
+    i: "[iíìïî]",
+    o: "[oóòöôõ]",
+    u: "[uúùüû]",
+    n: "[nñ]",
+    c: "[cç]",
+  };
+  return stripAccents(query)
+    .split("")
+    .map((ch) => {
+      const lower = ch.toLowerCase();
+      if (map[lower]) return map[lower];
+      // escape regex special
+      return ch.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    })
+    .join("");
+}
+
 export function highlight(text: string, query: string) {
   if (!query) return text;
-  const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const regex = new RegExp(`(${escaped})`, "gi");
+  const pattern = accentInsensitivePattern(query);
+  if (!pattern) return text;
+  const regex = new RegExp(`(${pattern})`, "gi");
   const parts = text.split(regex);
-  return parts.map((part, i) =>
-    regex.test(part) ? (
+  // Need to reset regex lastIndex for test
+  return parts.map((part, i) => {
+    // test each part with regex (without global state issues, create new regex)
+    const testRegex = new RegExp(`^${pattern}$`, "i");
+    const isMatch = testRegex.test(part);
+    return isMatch ? (
       <mark key={i} className="bg-intent-action px-0.5">
         {part}
       </mark>
     ) : (
       <span key={i}>{part}</span>
-    )
-  );
+    );
+  });
 }

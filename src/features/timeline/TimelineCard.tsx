@@ -69,7 +69,7 @@ export default function TimelineCard({ event, index, searchQuery = "" }: Timelin
         className="snap-center shrink-0 w-[85vw] md:w-[60vw] lg:w-[45vw] min-h-[320px] h-auto flex flex-col gap-3 self-center overflow-visible"
       >
         {/* PHASE 1: ATTENTION (Date & Title) */}
-        <header data-aida="attention" className="relative flex flex-col gap-2 shrink-0 min-h-0 overflow-visible pt-1">
+        <header data-aida="attention" className="flex flex-col gap-2 shrink-0 min-h-0 overflow-visible pt-1">
           <span className="text-xl md:text-2xl font-black bg-intent-action inline-block self-start px-3 py-1.5 border-structure border-black shadow-hard">
             {displayDate}
           </span>
@@ -79,14 +79,6 @@ export default function TimelineCard({ event, index, searchQuery = "" }: Timelin
           >
             {searchQuery ? highlight(displayTitle, searchQuery) : displayTitle}
           </h2>
-          <button
-            onClick={(e) => { e.stopPropagation(); toggle(event.id); }}
-            aria-label={fav ? "Quitar de favoritos" : "Añadir a favoritos"}
-            aria-pressed={fav}
-            className={`absolute -top-2 -right-2 p-2 border-2 border-black shadow-hard transition-colors ${fav ? "bg-black text-white" : "bg-white text-black hover:bg-black hover:text-white"}`}
-          >
-            <Star className={`size-4 ${fav ? "fill-white" : ""}`} />
-          </button>
         </header>
 
         {/* PHASE 2: INTEREST (Description) */}
@@ -95,8 +87,18 @@ export default function TimelineCard({ event, index, searchQuery = "" }: Timelin
           onClick={() => setIsModalOpen(true)}
           className="flex flex-col gap-4 bg-white border-structure border-black shadow-hard p-5 md:p-7 cursor-pointer group hover:bg-canvas hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0_0_#000] active:translate-x-px active:translate-y-px active:shadow-[2px_2px_0_0_#000] transition-all duration-150 relative will-change-transform"
         >
-          <div className="absolute top-3 right-3 p-1.5 bg-white border-2 border-black shadow-hard group-hover:bg-intent-attention group-hover:text-white transition-all z-10">
-            <Info className="w-4 h-4" />
+          <div className="absolute top-3 right-3 flex items-center gap-2 z-10">
+            <button
+              onClick={(e) => { e.stopPropagation(); toggle(event.id); }}
+              aria-label={fav ? "Quitar de favoritos" : "Añadir a favoritos"}
+              aria-pressed={fav}
+              className={`p-1.5 border-2 border-black shadow-hard transition-colors ${fav ? "bg-black text-white" : "bg-white text-black hover:bg-black hover:text-white"}`}
+            >
+              <Star className={`size-4 ${fav ? "fill-white" : ""}`} />
+            </button>
+            <div className="p-1.5 bg-white border-2 border-black shadow-hard group-hover:bg-intent-attention group-hover:text-white transition-all">
+              <Info className="size-4" />
+            </div>
           </div>
  
           <div className="flex items-center gap-2 text-intent-attention font-black uppercase tracking-widest text-[11px] md:text-xs pr-8">

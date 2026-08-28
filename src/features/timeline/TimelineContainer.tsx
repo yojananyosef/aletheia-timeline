@@ -4,7 +4,7 @@ import { useEffect, useState, useRef, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import TimelineCard from "./TimelineCard";
 import EraSelector from "./EraSelector";
-import { ChevronLeft, ChevronRight, Home, LayoutGrid, Wind, EyeOff } from "lucide-react";
+import { ChevronLeft, ChevronRight, Home, LayoutGrid, Wind, Eye, EyeOff, Star } from "lucide-react";
 import Link from "next/link";
 import TimeScale from "./TimeScale";
 import { useTranslation } from "@/i18n/context";
@@ -14,9 +14,11 @@ import { translateCategory } from "@/i18n/utils";
 import { FavoritesProvider, useFavorites } from "@/features/favorites/FavoritesContext";
 import { FavoritesDrawer } from "@/features/favorites/FavoritesDrawer";
 import SearchBar from "@/features/search/SearchBar";
-import { Star } from "lucide-react";
 function cn(...inputs: (string | false | null | undefined)[]) {
   return inputs.filter(Boolean).join(" ");
+}
+function normalizeForSearch(s: string) {
+  return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 }
 
 interface BiblicalEvent {
@@ -124,11 +126,11 @@ function TimelineContainerInner() {
       filtered = filtered.filter((e) => favorites.has(e.id));
     }
     if (searchQuery.trim()) {
-      const q = searchQuery.trim().toLowerCase();
+      const q = normalizeForSearch(searchQuery.trim());
       filtered = filtered.filter((e) => {
         const localized = getLocalizedEvent(e as any, locale) as BiblicalEvent;
-        const cat = translateCategory(e.category, locale).toLowerCase();
-        const hay = `${localized.title} ${localized.description} ${e.verse} ${cat}`.toLowerCase();
+        const cat = translateCategory(e.category, locale);
+        const hay = normalizeForSearch(`${localized.title} ${localized.description} ${e.verse} ${cat}`);
         return hay.includes(q);
       });
     }
@@ -423,93 +425,117 @@ function TimelineContainerInner() {
     );
   }
 
+  const handleSelectFavorite = (id: string) => {
+    setShowFavorites(false);
+    // Limpiar filtros para asegurar que el evento sea visible
+    setSearchQuery("");
+    setFavoritesOnly(false);
+    setViewMode("timeline");
+    // Buscar en events originales, no filtered
+    const idx = events.findIndex((e) => e.id === id);
+    if (idx !== -1) {
+      activeIndexRef.current = idx;
+      const ev = events[idx];
+      setActiveEra(ev.era);
+      setCurrentYear(ev.year);
+    }
+    // Delay para que filteredEvents se actualice tras limpiar filtros
+    setTimeout(() => {
+      const el = document.getElementById(`event-${id}`);
+      if (el) el.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    }, 80);
+  };
+
   return (
     <div className={cn(
       "relative flex-1 flex flex-col transition-colors duration-1000 overflow-hidden min-h-screen",
       isCalmMode ? "bg-stone-100" : "bg-canvas"
     )}>
-      {/* Navigation Bar */}
+      {/* Navigation Bar — topbar integrado, search solo en timeline */}
       <nav className={cn(
-        "fixed top-0 left-0 right-0 z-50 p-4 md:p-6 flex justify-between items-center transition-all duration-700",
+        "fixed top-0 left-0 right-0 z-50 p-4 md:p-6 flex flex-col gap-3 transition-all duration-700",
         isCalmMode ? "pointer-events-none" : "bg-canvas/80 backdrop-blur-xs border-b-structure border-black"
       )}>
-        <div className={cn("flex gap-2 md:gap-4 transition-opacity duration-700", isCalmMode && "opacity-0")}>
-          <Link href={`/${locale}`} className="btn-secondary flex items-center gap-2 bg-white text-xs md:text-base">
-            <Home className="w-4 h-4 md:w-5 h-5" />
-            <span className="hidden sm:inline">{t("common.home")}</span>
-          </Link>
+        <div className="flex justify-between items-center gap-2 md:gap-4">
+          <div className={cn("flex gap-2 md:gap-4 items-center transition-opacity duration-700", isCalmMode && "opacity-0")}>
+            <Link href={`/${locale}`} className="btn-secondary flex items-center gap-2 bg-white text-xs md:text-base">
+              <Home className="w-4 h-4 md:w-5 h-5" />
+              <span className="hidden sm:inline">{t("common.home")}</span>
+            </Link>
+            {viewMode === "timeline" && (
+              <button 
+                onClick={() => setViewMode("eras")}
+                className="btn-secondary flex items-center gap-2 bg-white text-xs md:text-base"
+              >
+                <LayoutGrid className="w-4 h-4 md:w-5 h-5" />
+                <span className="hidden sm:inline">{t("common.changeEra")}</span>
+              </button>
+            )}
+          </div>
+
           {viewMode === "timeline" && (
-            <button 
-              onClick={() => setViewMode("eras")}
-              className="btn-secondary flex items-center gap-2 bg-white text-xs md:text-base"
-            >
-              <LayoutGrid className="w-4 h-4 md:w-5 h-5" />
-              <span className="hidden sm:inline">{t("common.changeEra")}</span>
-            </button>
+            <div className="flex gap-2 md:gap-4 items-center">
+              <button 
+                onClick={() => scroll("left")}
+                className={cn("btn-secondary bg-white p-2 transition-opacity duration-700", isCalmMode && "opacity-0")}
+                aria-label={t("common.scrollLeft")}
+              >
+                <ChevronLeft className="w-5 h-5 md:w-6 h-6" />
+              </button>
+              <button 
+                onClick={() => scroll("right")}
+                className={cn("btn-secondary bg-white p-2 transition-opacity duration-700", isCalmMode && "opacity-0")}
+                aria-label={t("common.scrollRight")}
+              >
+                <ChevronRight className="w-5 h-5 md:w-6 h-6" />
+              </button>
+              
+              <button
+                onClick={() => setIsCalmMode(!isCalmMode)}
+                className={cn(
+                  "p-2 rounded-full border-2 border-black shadow-hard transition-all duration-500 group relative pointer-events-auto",
+                  isCalmMode 
+                    ? "bg-stone-800 text-stone-100 rotate-180 scale-110" 
+                    : "bg-white text-black hover:bg-intent-action hover:text-white"
+                )}
+                title={isCalmMode ? t("common.exitCalm") : t("common.enterCalm")}
+                aria-label={isCalmMode ? t("common.exitCalm") : t("common.enterCalm")}
+              >
+                {isCalmMode ? <EyeOff className="w-5 h-5 md:w-6 h-6" /> : <Wind className="w-5 h-5 md:w-6 h-6" />}
+              </button>
+            </div>
           )}
         </div>
 
         {viewMode === "timeline" && (
-          <div className="flex gap-2 md:gap-4 items-center">
-            <button 
-              onClick={() => scroll("left")}
-              className={cn("btn-secondary bg-white p-2 transition-opacity duration-700", isCalmMode && "opacity-0")}
-              aria-label={t("common.scrollLeft")}
-            >
-              <ChevronLeft className="w-5 h-5 md:w-6 h-6" />
-            </button>
-            <button 
-              onClick={() => scroll("right")}
-              className={cn("btn-secondary bg-white p-2 transition-opacity duration-700", isCalmMode && "opacity-0")}
-              aria-label={t("common.scrollRight")}
-            >
-              <ChevronRight className="w-5 h-5 md:w-6 h-6" />
-            </button>
-            
-            {/* Floating Calm Mode Toggle Integrado */}
-            <button
-              onClick={() => setIsCalmMode(!isCalmMode)}
-              className={cn(
-                "p-2 rounded-full border-2 border-black shadow-hard transition-all duration-500 group relative pointer-events-auto",
-                isCalmMode 
-                  ? "bg-stone-800 text-stone-100 rotate-180 scale-110" 
-                  : "bg-white text-black hover:bg-intent-action hover:text-white"
-              )}
-              title={isCalmMode ? t("common.exitCalm") : t("common.enterCalm")}
-              aria-label={isCalmMode ? t("common.exitCalm") : t("common.enterCalm")}
-            >
-              {isCalmMode ? <EyeOff className="w-5 h-5 md:w-6 h-6" /> : <Wind className="w-5 h-5 md:w-6 h-6" />}
-            </button>
+          <div className={cn("flex flex-col sm:flex-row gap-2 sm:gap-3 items-stretch sm:items-center w-full transition-opacity duration-700", isCalmMode && "opacity-0")}>
+            <div className="flex-1 max-w-[560px]">
+              <SearchBar value={searchQuery} onChange={setSearchQuery} count={filteredEvents.length} total={events.length} placeholder={locale === "es" ? "Buscar por título, descripción o versículo..." : "Search by title, description or verse..."} />
+            </div>
+            <div className="flex gap-2 shrink-0">
+              <button
+                onClick={() => setFavoritesOnly(!favoritesOnly)}
+                aria-pressed={favoritesOnly}
+                title={favoritesOnly ? (locale === "es" ? "Mostrar todos" : "Show all") : (locale === "es" ? "Solo favoritos" : "Only favorites")}
+                className={cn("px-4 py-2.5 border-2 border-black shadow-hard text-xs font-black uppercase tracking-widest flex items-center gap-2 min-h-[44px]", favoritesOnly ? "bg-black text-white" : "bg-white text-black hover:bg-black hover:text-white")}
+              >
+                {favoritesOnly ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                <span className="hidden sm:inline">{favoritesOnly ? (locale === "es" ? "Mostrar todos" : "Show all") : (locale === "es" ? "Solo favoritos" : "Only favorites")}</span>
+                <span className={cn("text-[10px] px-1.5 py-0.5 border", favoritesOnly ? "bg-white text-black border-white" : "bg-black text-white border-black")}>{favorites.size}</span>
+              </button>
+              <button
+                onClick={() => setShowFavorites(true)}
+                className="px-4 py-2.5 bg-white border-2 border-black shadow-hard text-xs font-black uppercase tracking-widest flex items-center gap-2 min-h-[44px] hover:bg-black hover:text-white"
+              >
+                <Star className="size-4" />
+                <span className="hidden sm:inline">{locale === "es" ? "Ver" : "View"}</span> ({favorites.size})
+              </button>
+            </div>
           </div>
         )}
       </nav>
 
-      {/* Search + Favorites bar — below fixed nav, before content */}
-      <div className={cn("fixed top-[72px] md:top-[88px] left-0 right-0 z-40 px-4 md:px-6 flex flex-col md:flex-row gap-2 md:gap-3 items-stretch md:items-center transition-opacity duration-700", isCalmMode && "opacity-0 pointer-events-none")}>
-        <div className="flex-1 max-w-[640px]">
-          <SearchBar value={searchQuery} onChange={setSearchQuery} count={filteredEvents.length} total={events.length} placeholder={locale === "es" ? "Buscar por título, descripción o versículo..." : "Search by title, description or verse..."} />
-        </div>
-        <div className="flex gap-2 shrink-0">
-          <button
-            onClick={() => setFavoritesOnly(!favoritesOnly)}
-            aria-pressed={favoritesOnly}
-            className={cn("px-4 py-2.5 border-2 border-black shadow-hard text-xs font-black uppercase tracking-widest flex items-center gap-2 min-h-[44px]", favoritesOnly ? "bg-black text-white" : "bg-white text-black hover:bg-black hover:text-white")}
-          >
-            <Star className={`size-4 ${favoritesOnly ? "fill-white" : ""}`} />
-            <span className="hidden sm:inline">{favoritesOnly ? (locale === "es" ? "Todos" : "All") : (locale === "es" ? "Favoritos" : "Favorites")}</span>
-            <span className="bg-white text-black text-[10px] px-1.5 py-0.5 border border-black">{favorites.size}</span>
-          </button>
-          <button
-            onClick={() => setShowFavorites(true)}
-            className="px-4 py-2.5 bg-white border-2 border-black shadow-hard text-xs font-black uppercase tracking-widest flex items-center gap-2 min-h-[44px] hover:bg-black hover:text-white"
-          >
-            <Star className="size-4" />
-            <span className="hidden sm:inline">{locale === "es" ? "Ver" : "View"}</span> ({favorites.size})
-          </button>
-        </div>
-      </div>
-
-      <FavoritesDrawer open={showFavorites} onClose={() => setShowFavorites(false)} events={events.map((e) => { const loc = getLocalizedEvent(e as any, locale) as BiblicalEvent; return { id: e.id, title: loc.title, date: e.date }; })} />
+      <FavoritesDrawer open={showFavorites} onClose={() => setShowFavorites(false)} onSelect={handleSelectFavorite} events={events.map((e) => { const loc = getLocalizedEvent(e as any, locale) as BiblicalEvent; return { id: e.id, title: loc.title, date: e.date }; })} />
 
       <AnimatePresence mode="wait">
         {viewMode === "eras" ? (
@@ -518,7 +544,7 @@ function TimelineContainerInner() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
-            className="flex-1 flex flex-col pt-32 md:pt-36 pb-4 min-h-0 overflow-hidden"
+            className="flex-1 flex flex-col pt-20 md:pt-24 pb-4 min-h-0 overflow-hidden"
           >
             {filteredEras.length === 0 ? (
               <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
@@ -538,7 +564,7 @@ function TimelineContainerInner() {
             initial={{ opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 1.02 }}
-            className="flex-1 flex flex-col min-h-0 pt-32 md:pt-36"
+            className="flex-1 flex flex-col min-h-0 pt-40 md:pt-44"
           >
             {/* Timeline Scrollable Area — centered in usable viewport (minus topbar + footer) */}
             <div 

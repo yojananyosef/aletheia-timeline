@@ -6,10 +6,12 @@ import { Star, Trash2, X } from "lucide-react";
 export function FavoritesDrawer({
   open,
   onClose,
+  onSelect,
   events,
 }: {
   open: boolean;
   onClose: () => void;
+  onSelect?: (id: string) => void;
   events: { id: string; title: string; date: string }[];
 }) {
   const { favorites, toggle, clear } = useFavorites();
@@ -36,12 +38,12 @@ export function FavoritesDrawer({
             <p className="text-sm opacity-60 font-medium p-6 text-center border-2 border-dashed border-black/20">Sin favoritos. Marca ★ en cualquier card.</p>
           ) : (
             list.map((e) => (
-              <div key={e.id} className="flex items-center justify-between p-3 bg-white border-2 border-black shadow-hard gap-3">
-                <div className="min-w-0">
+              <div key={e.id} className="flex items-center justify-between p-3 bg-white border-2 border-black shadow-hard gap-3 hover:shadow-[4px_4px_0_0_#000] hover:translate-x-[-1px] hover:translate-y-[-1px] transition-all">
+                <button onClick={() => onSelect?.(e.id)} className="flex-1 min-w-0 text-left">
                   <p className="text-xs font-black uppercase tracking-widest opacity-60">{e.date}</p>
-                  <p className="text-sm font-bold truncate">{e.title}</p>
-                </div>
-                <button onClick={() => toggle(e.id)} className="p-2 border-2 border-black bg-white hover:bg-black hover:text-white transition-colors" aria-label={`Quitar ${e.title}`}>
+                  <p className="text-sm font-bold truncate hover:underline">{e.title}</p>
+                </button>
+                <button onClick={() => toggle(e.id)} className="p-2 border-2 border-black bg-white hover:bg-black hover:text-white transition-colors shrink-0" aria-label={`Quitar ${e.title}`}>
                   <Trash2 className="size-4" />
                 </button>
               </div>
