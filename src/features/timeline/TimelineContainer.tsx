@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useRef, useMemo } from "react";
-import { motion, useScroll, useSpring, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import TimelineCard from "./TimelineCard";
 import EraSelector from "./EraSelector";
 import { ChevronLeft, ChevronRight, Home, LayoutGrid, Wind, EyeOff } from "lucide-react";
@@ -54,13 +54,6 @@ export default function TimelineContainer() {
 
   const containerRef = useRef<HTMLDivElement>(null);
   const activeIndexRef = useRef<number>(0); // Track active index efficiently without state lag
-  
-  const { scrollXProgress } = useScroll({ container: containerRef });
-  const scaleX = useSpring(scrollXProgress, {
-    stiffness: 100,
-    damping: 30,
-    restDelta: 0.001
-  });
 
   // Calculate Eras and Periods from events
   const eras = useMemo(() => {
@@ -132,82 +125,60 @@ export default function TimelineContainer() {
     fetchEvents();
   }, []);
 
-  // Update active era and year on scroll
+  // Progress + wheel horizontal — con poll para esperar montaje tras motion
   useEffect(() => {
     if (viewMode !== "timeline" || events.length === 0) return;
-    
-    const container = containerRef.current;
-    if (!container) return;
+
+    let container: HTMLDivElement | null = containerRef.current;
+
+    if (!container) {
+      let pollCount = 0;
+      const poll = setInterval(() => {
+        pollCount++;
+        container = containerRef.current;
+        if (container || pollCount > 20) {
+          clearInterval(poll);
+          if (!container) return;
+          attachListeners(container);
+        }
+      }, 50);
+      return () => clearInterval(poll);
+    }
+
+    return attachListeners(container);
+
+    function attachListeners(container: HTMLDivElement) {
 
     let ticking = false;
-
-    const updateCurrentInfo = () => {
+    const updateProgress = () => {
       if (!container) return;
       const { scrollLeft, scrollWidth, offsetWidth } = container;
-      
-      const progress = scrollLeft / (scrollWidth - offsetWidth);
+      const denom = scrollWidth - offsetWidth;
+      const raw = denom > 0 ? scrollLeft / denom : 0;
+      const progress = Number.isFinite(raw) ? Math.min(1, Math.max(0, raw)) : 0;
       setScrollPercent(progress);
-
-      // Optimización: Búsqueda Local O(1)
-      // En lugar de escanear todos los elementos, verificamos el actual y sus vecinos
-      // para ver cuál está más cerca del centro.
-      const viewportCenter = window.innerWidth / 2;
-      const currentIdx = activeIndexRef.current;
-      
-      // Elementos a verificar: actual, anterior y siguiente
-      const indicesToCheck = [currentIdx, currentIdx - 1, currentIdx + 1].filter(
-        i => i >= 0 && i < events.length
-      );
-
-      let bestIndex = currentIdx;
-      let minDistance = Infinity;
-
-      // Primero verificamos el actual para tener una base
-      const currentEl = document.getElementById(`event-${events[currentIdx]?.id}`);
-      if (currentEl) {
-        const rect = currentEl.getBoundingClientRect();
-        const elCenter = rect.left + (rect.width / 2);
-        minDistance = Math.abs(viewportCenter - elCenter);
-      }
-
-      // Verificamos vecinos
-      for (const idx of indicesToCheck) {
-        if (idx === currentIdx) continue; // Ya verificado
-        
-        const el = document.getElementById(`event-${events[idx]?.id}`);
-        if (el) {
-          const rect = el.getBoundingClientRect();
-          const elCenter = rect.left + (rect.width / 2);
-          const distance = Math.abs(viewportCenter - elCenter);
-          
-          if (distance < minDistance) {
-            minDistance = distance;
-            bestIndex = idx;
-          }
+      if (events.length > 1) {
+        const approxIdx = Math.round(progress * (events.length - 1));
+        const clamped = Math.min(events.length - 1, Math.max(0, approxIdx));
+        const ev = events[clamped];
+        if (ev && clamped !== activeIndexRef.current) {
+          activeIndexRef.current = clamped;
+          setActiveEra(ev.era);
+          setCurrentYear(ev.year);
+        } else if (ev && progress === 0) {
+          activeIndexRef.current = clamped;
+          setActiveEra(ev.era);
+          setCurrentYear(ev.year);
         }
       }
-
-      // Si encontramos un mejor índice, actualizamos
-      if (bestIndex !== currentIdx) {
-        activeIndexRef.current = bestIndex;
-        const bestEvent = events[bestIndex];
-        if (bestEvent) {
-          setActiveEra(bestEvent.era);
-          setCurrentYear(bestEvent.year);
-        }
-      }
-      
       ticking = false;
     };
-
     const onScroll = () => {
       if (!ticking) {
-        window.requestAnimationFrame(updateCurrentInfo);
+        window.requestAnimationFrame(updateProgress);
         ticking = true;
       }
     };
-
-    // Wheel to horizontal scroll logic
     const handleWheel = (e: WheelEvent) => {
       if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
         container.scrollLeft += e.deltaY;
@@ -215,17 +186,121 @@ export default function TimelineContainer() {
         onScroll();
       }
     };
-
     container.addEventListener("wheel", handleWheel, { passive: false });
     container.addEventListener("scroll", onScroll, { passive: true });
-    
-    // Sincronización inicial
-    updateCurrentInfo();
-
+    // inicial con rAF para asegurar que scrollWidth ya está calculado tras render
+    const raf = window.requestAnimationFrame(updateProgress);
     return () => {
       container.removeEventListener("wheel", handleWheel);
       container.removeEventListener("scroll", onScroll);
+      window.cancelAnimationFrame(raf);
     };
+  }
+  }, [events, viewMode]);
+
+  // Active card via IntersectionObserver + fallback scan (funciona con drag/swipe)
+  useEffect(() => {
+    if (viewMode !== "timeline" || events.length === 0) return;
+    let container: HTMLDivElement | null = containerRef.current;
+    if (!container) {
+      let c = 0;
+      const p = setInterval(() => {
+        c++;
+        container = containerRef.current;
+        if (container || c > 20) {
+          clearInterval(p);
+          if (!container) return;
+          attachObserver(container);
+        }
+      }, 50);
+      return () => clearInterval(p);
+    }
+    return attachObserver(container);
+
+    function attachObserver(container: HTMLDivElement) {
+
+    // Fallback scan para navegadores sin observer o para cálculo inicial
+    const scanClosest = () => {
+      const viewportCenter = container.getBoundingClientRect().left + container.offsetWidth / 2;
+      let bestIdx = activeIndexRef.current;
+      let minDist = Infinity;
+      for (let i = 0; i < events.length; i++) {
+        const el = document.getElementById(`event-${events[i].id}`);
+        if (!el) continue;
+        const r = el.getBoundingClientRect();
+        if (r.right < -400 || r.left > window.innerWidth + 400) continue;
+        const c = r.left + r.width / 2;
+        const d = Math.abs(viewportCenter - c);
+        if (d < minDist) { minDist = d; bestIdx = i; }
+      }
+      if (bestIdx !== activeIndexRef.current) {
+        activeIndexRef.current = bestIdx;
+        const ev = events[bestIdx];
+        if (ev) { setActiveEra(ev.era); setCurrentYear(ev.year); }
+      } else if (events[bestIdx]) {
+        // asegura que año/era estén sincronizados aunque índice no cambie (carga inicial)
+        const ev = events[bestIdx];
+        setActiveEra(ev.era);
+        setCurrentYear(ev.year);
+      }
+    };
+
+    // Observer principal: detecta el card más visible (60%+) en el viewport del contenedor
+    const observer = new IntersectionObserver(
+      (entries) => {
+        let bestEntry: any = null;
+        let maxRatio = 0;
+        entries.forEach((en: any) => {
+          if (en.isIntersecting && en.intersectionRatio > maxRatio) {
+            maxRatio = en.intersectionRatio;
+            bestEntry = en;
+          }
+        });
+        if (bestEntry) {
+          const id = (bestEntry.target as HTMLElement).id.replace("event-", "");
+          const idx = events.findIndex((ev) => ev.id === id);
+          if (idx !== -1 && idx !== activeIndexRef.current) {
+            activeIndexRef.current = idx;
+            setActiveEra(events[idx].era);
+            setCurrentYear(events[idx].year);
+          }
+        }
+      },
+      {
+        root: container,
+        threshold: [0, 0.25, 0.5, 0.75, 1],
+        rootMargin: "0px -30% 0px -30%", // solo cuenta como activo el centro 40% del contenedor
+      }
+    );
+
+    // observa todos los cards
+    let observed = 0;
+    events.forEach((ev) => {
+      const el = document.getElementById(`event-${ev.id}`);
+      if (el) { observer.observe(el); observed++; }
+    });
+
+    // fallback por si observer no dispara (ej. carga inicial sin scroll)
+    let fallbackRaf = 0;
+    const doScan = () => { scanClosest(); };
+    fallbackRaf = window.requestAnimationFrame(doScan);
+
+    // también escanea en scroll para cubrir swipe/drag continuo
+    let ticking = false;
+    const onScrollScan = () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(() => { scanClosest(); ticking = false; });
+      }
+    };
+    container.addEventListener("scroll", onScrollScan, { passive: true });
+
+    return () => {
+      observer.disconnect();
+      container.removeEventListener("scroll", onScrollScan);
+      if (fallbackRaf) window.cancelAnimationFrame(fallbackRaf);
+    };
+  }
   }, [events, viewMode]);
 
   const handleSelectEra = (eventId: string) => {
@@ -373,7 +448,7 @@ export default function TimelineContainer() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
-            className="flex-1 flex flex-col pt-24 md:pt-32"
+            className="flex-1 flex flex-col pt-20 md:pt-24 pb-4 min-h-0 overflow-hidden"
           >
             <EraSelector eras={eras} onSelectEra={handleSelectEra} />
           </motion.div>
@@ -383,15 +458,16 @@ export default function TimelineContainer() {
             initial={{ opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 1.02 }}
-            className="flex-1 flex flex-col pt-24 md:pt-32"
+            className="flex-1 flex flex-col pt-20 md:pt-24"
           >
             {/* Timeline Scrollable Area */}
             <div 
               ref={containerRef}
               className={cn(
-                "flex-1 overflow-x-auto overflow-y-hidden snap-x snap-mandatory flex items-start pt-2 gap-[5vw] px-[10vw] no-scrollbar pb-20 md:pb-24 transition-all duration-1000",
+                "flex-1 overflow-x-auto snap-x snap-mandatory flex items-start pt-4 pb-24 md:pb-28 gap-[5vw] px-[10vw] no-scrollbar transition-all duration-1000",
                 isCalmMode ? "gap-[15vw] brightness-95 grayscale-[0.3]" : ""
               )}
+              style={{ overflowY: 'visible' }}
             >
               {events.map((event, index) => (
                 <div 

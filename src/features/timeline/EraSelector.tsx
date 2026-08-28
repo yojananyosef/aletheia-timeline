@@ -32,51 +32,53 @@ export default function EraSelector({ eras, onSelectEra }: EraSelectorProps) {
   };
 
   return (
-    <div className="min-h-[80vh] flex flex-col justify-start gap-8 max-w-7xl mx-auto w-full px-6">
-      <header className="flex flex-col gap-2 text-center md:text-left">
+    <div className="flex-1 flex flex-col gap-4 md:gap-5 max-w-7xl mx-auto w-full px-4 md:px-6 py-4 min-h-0">
+      <header className="flex flex-col gap-1.5 text-center md:text-left flex-shrink-0">
         <motion.h2 
           initial={{ x: -30, opacity: 0 }}
           animate={{ x: 0, opacity: 1 }}
-          className="text-5xl md:text-7xl font-black uppercase tracking-tighter leading-none"
+          className="text-3xl md:text-5xl font-black uppercase tracking-tighter leading-none"
         >
           BIBLICAL <span className="text-intent-attention">TIMELINE</span>
         </motion.h2>
-        <div className="h-2 w-32 bg-intent-action mx-auto md:mx-0 shadow-hard"></div>
+        <div className="h-1.5 w-20 bg-intent-action mx-auto md:mx-0 shadow-hard"></div>
       </header>
 
       <motion.div 
         variants={container}
         initial="hidden"
         animate="show"
-        className="grid grid-cols-1 lg:grid-cols-3 gap-8"
+        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5 auto-rows-fr flex-1 min-h-0"
       >
         {eras.map((era) => (
           <motion.div
             key={era.name}
             variants={item}
-            className="group relative flex flex-col border-structure border-black bg-white shadow-hard hover:translate-x-[-4px] hover:translate-y-[-4px] hover:shadow-[12px_12px_0_0_#000] transition-all duration-200"
+            whileHover={{ x: -2, y: -2 }}
+            whileTap={{ x: 1, y: 1 }}
+            className="group relative flex flex-col border-structure border-black bg-white shadow-hard hover:shadow-[6px_6px_0_0_#000] active:shadow-[2px_2px_0_0_#000] transition-shadow duration-150 will-change-transform min-h-0"
           >
             {/* ERA HEADER (Arch Style) */}
-            <div className="bg-black text-white px-6 py-4 text-center border-b-4 border-black">
-              <h3 className="text-2xl font-black uppercase tracking-widest">{era.name}</h3>
+            <div className="bg-black text-white px-4 py-3 text-center border-b-4 border-black flex-shrink-0">
+              <h3 className="text-lg md:text-xl font-black uppercase tracking-widest">{era.name}</h3>
             </div>
 
-            <div className="p-8 flex flex-col flex-1">
-              <p className="text-lg font-bold leading-tight opacity-70 mb-8 line-clamp-3">
+            <div className="p-5 md:p-6 flex flex-col flex-1 min-h-0">
+              <p className="text-sm md:text-[13px] font-bold leading-snug opacity-70 mb-4 line-clamp-2 flex-shrink-0">
                 {era.description}
               </p>
 
               {/* LISTA DE PERIODOS (TODOS) */}
-              <div className="flex flex-col gap-2 flex-1">
-                <span className="text-[10px] font-black uppercase tracking-[0.3em] opacity-40 mb-2">Periodos</span>
+              <div className="flex flex-col gap-1.5 flex-1 min-h-0 overflow-visible pb-1">
+                <span className="text-[10px] font-black uppercase tracking-[0.3em] opacity-40 mb-1 flex-shrink-0">Periodos</span>
                 {era.periods.map((period) => (
                   <button
                     key={period.name}
                     onClick={() => onSelectEra(period.firstEventId)}
-                    className="flex items-center justify-between p-3 text-xs font-black uppercase tracking-widest bg-canvas border-2 border-black hover:bg-intent-action transition-colors text-left"
+                    className="flex items-center justify-between p-2.5 text-[11px] font-black uppercase tracking-widest bg-canvas border-2 border-black hover:bg-intent-action hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[3px_3px_0_0_#000] active:translate-x-[0px] active:translate-y-[0px] transition-all text-left flex-shrink-0 will-change-transform"
                   >
-                    {period.name}
-                    <ChevronRight className="w-4 h-4 flex-shrink-0" />
+                    <span className="truncate pr-2">{period.name}</span>
+                    <ChevronRight className="w-3.5 h-3.5 flex-shrink-0" />
                   </button>
                 ))}
               </div>

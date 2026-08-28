@@ -49,10 +49,9 @@ export default function TimelineCard({ event, index }: TimelineCardProps) {
         whileInView={{ opacity: 1 }}
         viewport={{ once: false, margin: "200px" }}
         style={{ 
-          contentVisibility: "auto",
           transform: `rotate(${index % 3 === 0 ? '0.4deg' : index % 3 === 1 ? '-0.5deg' : '0.3deg'})`,
         }}
-        className="snap-center flex-shrink-0 w-[85vw] md:w-[60vw] lg:w-[45vw] min-h-[320px] h-auto flex flex-col gap-3 self-start"
+        className="snap-center flex-shrink-0 w-[85vw] md:w-[60vw] lg:w-[45vw] min-h-[320px] h-auto flex flex-col gap-3 self-start overflow-visible"
       >
         {/* PHASE 1: ATTENTION (Date & Title) */}
         <header data-aida="attention" className="flex flex-col gap-2 flex-shrink-0 min-h-0">
@@ -71,7 +70,7 @@ export default function TimelineCard({ event, index }: TimelineCardProps) {
         <section 
           data-aida="interest"
           onClick={() => setIsModalOpen(true)}
-          className="flex flex-col gap-4 bg-white border-structure border-black shadow-hard p-5 md:p-7 cursor-pointer group hover:bg-canvas transition-colors relative"
+          className="flex flex-col gap-4 bg-white border-structure border-black shadow-hard p-5 md:p-7 cursor-pointer group hover:bg-canvas hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0_0_#000] active:translate-x-[1px] active:translate-y-[1px] active:shadow-[2px_2px_0_0_#000] transition-all duration-150 relative will-change-transform"
         >
           <div className="absolute top-3 right-3 p-1.5 bg-white border-2 border-black shadow-hard group-hover:bg-intent-attention group-hover:text-white transition-all z-10">
             <Info className="w-4 h-4" />
