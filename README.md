@@ -44,13 +44,13 @@ Timeline interactivo que permite **elegir una Era → elegir un Periodo/Categor�
 | **ERA DE ISRAEL** | 05 Los Jueces · 06 Reino Unido · 07 Reino Dividido · 08 El Exilio | c. 1660 a.C. – c. 457 a.C. |
 | **ERA DE CRISTO** | 09 Vida de Cristo · 10 Iglesia Primitiva · 11 Edad Media · 12 La Reforma · 13 Profecías de Apocalipsis | c. 4 a.C. – presente/profecía |
 
-Cada **evento** (ej. `Adán`, `Diluvio`, `Abraham`) muestra: fecha (`3899 a.C.`), título, categoría, descripción, artículo completo (HTML), `verse`, `scriptures` (referencia + lista de versículos), `related` (links a otros slugs) y rango temporal `dates`. Las imágenes actuales usan `/placeholder.svg` local (ver `public/images/README.md`); reemplazo 1 a 1 con imágenes propias en `public/images/{slug}.jpg` está previsto, sin usar externas por copyright.
+Cada **evento** (ej. `Adán`, `Diluvio`, `Abraham`) muestra: fecha (`3899 a.C.`), título, categoría, descripción, artículo completo (HTML), `verse`, `scriptures` (referencia + lista de versículos), `related` (links a otros slugs) y rango temporal `dates`.
 
 ---
 
 ## Origen y precisión cronológica
 
-Basado en el *Bible Prophecy Timeline* (ver `index.html` legacy que contiene FAQs extensas y fuentes). La cronología usa **texto masorético**, genealogías de Génesis 5/11, y obras como *SDA Bible Commentary*, *Thiele – The Mysterious Numbers of the Hebrew Kings*, etc. La fecha de creación se sitúa c. **3900 a.C.** con margen ±1000 años reconocido por los autores. Este proyecto adapta los 825 eventos a JSON tipado para Next.js; las imágenes externas originales (`amazingfacts.org`) no se usan por copyright — se usa `/placeholder.svg` y se migrará a `public/images/{slug}.jpg` locales 1 a 1.
+Basado en el *Bible Prophecy Timeline* (ver `docs/legacy/index.html` que contiene FAQs extensas y fuentes). La cronología usa **texto masorético**, genealogías de Génesis 5/11, y obras como *SDA Bible Commentary*, *Thiele – The Mysterious Numbers of the Hebrew Kings*, etc. La fecha de creación se sitúa c. **3900 a.C.** con margen ±1000 años reconocido por los autores. Este proyecto adapta los 825 eventos a JSON tipado para Next.js.
 
 ---
 
@@ -76,7 +76,7 @@ Basado en el *Bible Prophecy Timeline* (ver `index.html` legacy que contiene FAQ
 - Fondo decor `PATRIARCAS / ISRAEL / CRISTO` watermark traslúcido según `activeEra`.
 
 ### Card + Modal
-- `src/features/timeline/TimelineCard.tsx:201` — Card con `data-aida="attention"` (fecha + título) e `interest` (categoría + descripción), rotación leve `0.4deg/-0.5deg`, hover neobrutalista. Click abre modal portalizado con: imagen local `/placeholder.svg` (futuro `/images/{slug}.jpg`), fecha·categoría, título, `fullArticle`/`description` (HTML), bloque `Versículo de Referencia`, lista `Escrituras` y chips `Eventos Relacionados`.
+- `src/features/timeline/TimelineCard.tsx:201` — Card con `data-aida="attention"` (fecha + título) e `interest` (categoría + descripción), rotación leve `0.4deg/-0.5deg`, hover neobrutalista. Click abre modal portalizado con: fecha·categoría, título, `fullArticle`/`description` (HTML), bloque `Versículo de Referencia`, lista `Escrituras` y chips `Eventos Relacionados`.
 
 ### API
 - `src/app/api/events/route.ts:17` — `GET /api/events` retorna 825 eventos ordenados por `year` asc. Soporta `?lang=es|en` (si se usa) para payload localizado con fallback.
@@ -169,7 +169,6 @@ Cada evento:
 - `category`: `NN - NAME` (14 variantes contando typo `12 - REFORMATION` vs `12 - THE REFORMATION`).
 - `era`: siempre una de 3 en inglés en fuente; `eraDescription` ya en español en fuente.
 - `date` viene `a.C.` pero `dates` viene `BC` en fuente — `src/i18n/utils.ts:formatDateString` normaliza por locale.
-- `imageUrl`: absolutas de AmazingFacts; 8 eventos sin imagen → usa `/placeholder.svg`.
 - Total: **825** eventos (`python -c "len(json.load(...))"`), 126 Patriarcas + 368 Israel + 331 Cristo.
 
 ---
@@ -240,7 +239,7 @@ Env: no requiere `.env`. Puerto por defecto 3000 (`next dev`).
 
 ## Testing
 
-- **Unit:** `src/test/TimelineCard.test.tsx:33` + `src/test/i18n.test.tsx` (nuevo) — `Vitest 1.6` con `jsdom`, `setup.ts:1` importa `@testing-library/jest-dom`.
+- **Unit:** `tests/unit/TimelineCard.test.tsx` + `tests/unit/i18n.test.tsx` — `Vitest 1.6` con `jsdom`, `tests/unit/setup.ts` importa `@testing-library/jest-dom`.
 - **E2E:** Playwright 1.62 (`tests/e2e/qa-*.mjs`): verifica vista eras → click periodo → timeline + `TimeScale` sincronizado tras scroll/drag; `qa-eras` valida fit viewport y hover shadow; `qa-i18n` valida `lang` switch y `a.C./BC`.
 - **CI gate:** `openspec validate <change> --strict` + `bun run build` sin warnings i18n + `grep -R` de strings hardcodeados fuera de `src/i18n`.
 
@@ -272,10 +271,11 @@ biblical-timeline/
 ├── src/app/                 # App Router
 ├── src/features/timeline/   # Dominio timeline
 ├── src/data/events.json     # Fuente 825 eventos
-├── src/i18n/                # i18n (nuevo)
+├── src/i18n/                # i18n (es default)
 ├── src/styles/globals.css   # NAAS tokens
-├── src/test/                # Vitest
-├── tests/e2e/               # Playwright
+├── tests/
+│   ├── unit/                # Vitest (TimelineCard, i18n)
+│   └── e2e/                 # Playwright (qa-*.mjs)
 ├── openspec/                # Spec-driven (proposal/specs/design/tasks)
 ├── package.json             # Scripts: dev/build/test/test:e2e
 ├── tailwind.config.ts
@@ -307,11 +307,7 @@ biblical-timeline/
 
 ## Licencia
 
-**Código:** MIT.
-
-**Textos bíblicos/datos:** `src/data/events.json` adapta cronologías y artículos de BibleHistory/AmazingFacts con fines educativos. Verifica las fuentes originales (`index.html` → FAQs y lista de fuentes) antes de uso comercial.
-
-**Imágenes:** solo `public/placeholder.svg` (propia, MIT, 3.2 KB) se distribuye actualmente. **No se usan ni se distribuyen imágenes externas** (`amazingfacts.org`) por copyright — se eliminó su consumo en `TimelineCard.tsx:133`. Futuras imágenes propias se añadirán 1 a 1 en `public/images/{slug}.jpg` (MIT/CC0) y se documentará su origen en `public/images/README.md`. Si aportas una imagen, asegúrate de tener derechos o usar CC0/Unsplash con atribución.
+MIT.
 
 ---
 
