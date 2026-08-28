@@ -464,13 +464,13 @@ export default function TimelineContainer() {
             initial={{ opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 1.02 }}
-            className="flex-1 flex flex-col pt-20 md:pt-24"
+            className="flex-1 flex flex-col min-h-0 pt-20 md:pt-24"
           >
-            {/* Timeline Scrollable Area */}
+            {/* Timeline Scrollable Area — centered in usable viewport (minus topbar + footer) */}
             <div 
               ref={containerRef}
               className={cn(
-                "flex-1 overflow-x-auto snap-x snap-mandatory flex items-start pt-4 pb-24 md:pb-28 gap-[5vw] px-[10vw] no-scrollbar transition-all duration-1000",
+                "flex-1 overflow-x-auto snap-x snap-mandatory flex items-center py-8 md:py-10 gap-[5vw] px-[10vw] no-scrollbar transition-all duration-1000 min-h-0",
                 isCalmMode ? "gap-[15vw] brightness-95 grayscale-[0.3]" : ""
               )}
               style={{ overflowY: 'visible' }}

@@ -61,16 +61,16 @@ export default function TimelineCard({ event, index }: TimelineCardProps) {
         style={{ 
           transform: `rotate(${index % 3 === 0 ? '0.4deg' : index % 3 === 1 ? '-0.5deg' : '0.3deg'})`,
         }}
-        className="snap-center shrink-0 w-[85vw] md:w-[60vw] lg:w-[45vw] min-h-[320px] h-auto flex flex-col gap-3 self-start overflow-visible"
+        className="snap-center shrink-0 w-[85vw] md:w-[60vw] lg:w-[45vw] min-h-[320px] h-auto flex flex-col gap-3 self-center overflow-visible"
       >
         {/* PHASE 1: ATTENTION (Date & Title) */}
-        <header data-aida="attention" className="flex flex-col gap-2 shrink-0 min-h-0">
+        <header data-aida="attention" className="flex flex-col gap-2 shrink-0 min-h-0 overflow-visible pt-1">
           <span className="text-xl md:text-2xl font-black bg-intent-action inline-block self-start px-3 py-1.5 border-structure border-black shadow-hard">
             {displayDate}
           </span>
           <h2 
-            style={{ display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' } as React.CSSProperties}
-            className="text-2xl md:text-3xl lg:text-4xl leading-[0.9] text-text-main wrap-break-word uppercase font-black tracking-tighter hyphens-auto"
+            style={{ display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'visible' } as React.CSSProperties}
+            className="text-2xl md:text-3xl lg:text-4xl leading-[1.08] tracking-[-0.02em] text-text-main wrap-break-word uppercase font-black hyphens-auto overflow-visible pt-1 pb-1"
           >
             {displayTitle}
           </h2>
@@ -91,7 +91,7 @@ export default function TimelineCard({ event, index }: TimelineCardProps) {
             <span className="truncate">{displayCategory}</span>
           </div>
            
-          <p className="text-sm md:text-[15px] leading-relaxed text-text-main font-medium wrap-break-word hyphens-auto">
+          <p className="text-sm md:text-[15px] leading-[1.7] tracking-[0.01em] word-spacing-[0.08em] text-text-main font-medium wrap-break-word hyphens-auto">
             {displayDescription}
             {localized._fallback && locale === 'es' && (
               <span className="ml-2 inline-flex text-[9px] font-black tracking-widest uppercase bg-black text-white px-1.5 py-0.5 align-middle" title={t("card.untranslatedTooltip")}>
