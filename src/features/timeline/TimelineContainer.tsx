@@ -7,6 +7,9 @@ import EraSelector from "./EraSelector";
 import { ChevronLeft, ChevronRight, Home, LayoutGrid, Wind, EyeOff } from "lucide-react";
 import Link from "next/link";
 import TimeScale from "./TimeScale";
+import { useTranslation } from "@/i18n/context";
+import LanguageSwitcher from "@/i18n/LanguageSwitcher";
+import { translateEra } from "@/i18n/utils";
 function cn(...inputs: (string | false | null | undefined)[]) {
   return inputs.filter(Boolean).join(" ");
 }
@@ -44,6 +47,7 @@ interface Era {
 type ViewMode = "eras" | "timeline";
 
 export default function TimelineContainer() {
+  const { t, locale } = useTranslation();
   const [events, setEvents] = useState<BiblicalEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [viewMode, setViewMode] = useState<ViewMode>("eras");
@@ -108,7 +112,9 @@ export default function TimelineContainer() {
   useEffect(() => {
     async function fetchEvents() {
       try {
-        const res = await fetch("/api/events");
+        // locale-aware fetch; fallback to cookie/accept-language if no param
+        const langQuery = locale ? `?lang=${locale}` : "";
+        const res = await fetch(`/api/events${langQuery}`);
         const data = await res.json();
         const sortedData = data.sort((a: BiblicalEvent, b: BiblicalEvent) => a.year - b.year);
         setEvents(sortedData);
@@ -123,7 +129,7 @@ export default function TimelineContainer() {
       }
     }
     fetchEvents();
-  }, []);
+  }, [locale]);
 
   // Progress + wheel horizontal — con poll para esperar montaje tras motion
   useEffect(() => {
@@ -392,7 +398,7 @@ export default function TimelineContainer() {
         <div className={cn("flex gap-2 md:gap-4 transition-opacity duration-700", isCalmMode && "opacity-0")}>
           <Link href="/" className="btn-secondary flex items-center gap-2 bg-white text-xs md:text-base">
             <Home className="w-4 h-4 md:w-5 h-5" />
-            <span className="hidden sm:inline">INICIO</span>
+            <span className="hidden sm:inline">{t("common.home")}</span>
           </Link>
           {viewMode === "timeline" && (
             <button 
@@ -400,9 +406,12 @@ export default function TimelineContainer() {
               className="btn-secondary flex items-center gap-2 bg-white text-xs md:text-base"
             >
               <LayoutGrid className="w-4 h-4 md:w-5 h-5" />
-              <span className="hidden sm:inline">CAMBIAR ERA</span>
+              <span className="hidden sm:inline">{t("common.changeEra")}</span>
             </button>
           )}
+          <div className="hidden md:flex">
+            <LanguageSwitcher />
+          </div>
         </div>
 
         {viewMode === "timeline" && (
@@ -410,14 +419,14 @@ export default function TimelineContainer() {
             <button 
               onClick={() => scroll("left")}
               className={cn("btn-secondary bg-white p-2 transition-opacity duration-700", isCalmMode && "opacity-0")}
-              aria-label="Desplazar a la izquierda"
+              aria-label={t("common.scrollLeft")}
             >
               <ChevronLeft className="w-5 h-5 md:w-6 h-6" />
             </button>
             <button 
               onClick={() => scroll("right")}
               className={cn("btn-secondary bg-white p-2 transition-opacity duration-700", isCalmMode && "opacity-0")}
-              aria-label="Desplazar a la derecha"
+              aria-label={t("common.scrollRight")}
             >
               <ChevronRight className="w-5 h-5 md:w-6 h-6" />
             </button>
@@ -431,10 +440,19 @@ export default function TimelineContainer() {
                   ? "bg-stone-800 text-stone-100 rotate-180 scale-110" 
                   : "bg-white text-black hover:bg-intent-action hover:text-white"
               )}
-              title={isCalmMode ? "Salir del Modo Calma" : "Activar Modo Calma"}
+              title={isCalmMode ? t("common.exitCalm") : t("common.enterCalm")}
+              aria-label={isCalmMode ? t("common.exitCalm") : t("common.enterCalm")}
             >
               {isCalmMode ? <EyeOff className="w-5 h-5 md:w-6 h-6" /> : <Wind className="w-5 h-5 md:w-6 h-6" />}
             </button>
+            <div className="md:hidden">
+              <LanguageSwitcher />
+            </div>
+          </div>
+        )}
+        {viewMode === "eras" && (
+          <div className="md:hidden flex items-center">
+            <LanguageSwitcher />
           </div>
         )}
       </nav>
@@ -498,7 +516,11 @@ export default function TimelineContainer() {
               isCalmMode ? "opacity-0" : "opacity-[0.01] md:opacity-[0.02]"
             )}>
               <h2 className="text-[25vw] md:text-[30vw] leading-none font-black text-black whitespace-nowrap text-center">
-                {activeEra.split(' ')[2] || 'HISTORIA'}
+                {(() => {
+                  const translated = activeEra ? translateEra(activeEra, locale) : t("timeline.decorFallback");
+                  const parts = translated.split(" ");
+                  return parts[parts.length - 1] || t("timeline.decorFallback");
+                })()}
               </h2>
             </div>
 

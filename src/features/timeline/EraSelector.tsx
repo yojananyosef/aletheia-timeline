@@ -4,6 +4,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, BookOpen, Info, X, ChevronRight } from "lucide-react";
 import { useState, useMemo, useEffect } from "react";
 import { createPortal } from "react-dom";
+import { useTranslation } from "@/i18n/context";
+import { translateEra, translateEraDescription, translateCategory } from "@/i18n/utils";
 
 interface Era {
   name: string;
@@ -18,6 +20,7 @@ interface EraSelectorProps {
 }
 
 export default function EraSelector({ eras, onSelectEra }: EraSelectorProps) {
+  const { locale, t } = useTranslation();
   const container = {
     hidden: { opacity: 0 },
     show: {
@@ -39,7 +42,7 @@ export default function EraSelector({ eras, onSelectEra }: EraSelectorProps) {
           animate={{ x: 0, opacity: 1 }}
           className="text-3xl md:text-5xl font-black uppercase tracking-tighter leading-none"
         >
-          BIBLICAL <span className="text-intent-attention">TIMELINE</span>
+          {t("eras.title")} <span className="text-intent-attention">{t("eras.titleAccent")}</span>
         </motion.h2>
         <div className="h-1.5 w-20 bg-intent-action mx-auto md:mx-0 shadow-hard"></div>
       </header>
@@ -60,24 +63,24 @@ export default function EraSelector({ eras, onSelectEra }: EraSelectorProps) {
           >
             {/* ERA HEADER (Arch Style) */}
             <div className="bg-black text-white px-4 py-3 text-center border-b-4 border-black flex-shrink-0">
-              <h3 className="text-lg md:text-xl font-black uppercase tracking-widest">{era.name}</h3>
+              <h3 className="text-lg md:text-xl font-black uppercase tracking-widest">{translateEra(era.name, locale)}</h3>
             </div>
 
             <div className="p-5 md:p-6 flex flex-col flex-1 min-h-0">
               <p className="text-sm md:text-[13px] font-bold leading-snug opacity-70 mb-4 line-clamp-2 flex-shrink-0">
-                {era.description}
+                {translateEraDescription(era.name, locale) || era.description}
               </p>
 
               {/* LISTA DE PERIODOS (TODOS) */}
               <div className="flex flex-col gap-1.5 flex-1 min-h-0 overflow-visible pb-1">
-                <span className="text-[10px] font-black uppercase tracking-[0.3em] opacity-40 mb-1 flex-shrink-0">Periodos</span>
+                <span className="text-[10px] font-black uppercase tracking-[0.3em] opacity-40 mb-1 flex-shrink-0">{t("eras.periodsLabel")}</span>
                 {era.periods.map((period) => (
                   <button
                     key={period.name}
                     onClick={() => onSelectEra(period.firstEventId)}
                     className="flex items-center justify-between p-2.5 text-[11px] font-black uppercase tracking-widest bg-canvas border-2 border-black hover:bg-intent-action hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[3px_3px_0_0_#000] active:translate-x-[0px] active:translate-y-[0px] transition-all text-left flex-shrink-0 will-change-transform"
                   >
-                    <span className="truncate pr-2">{period.name}</span>
+                    <span className="truncate pr-2">{translateCategory(period.name, locale)}</span>
                     <ChevronRight className="w-3.5 h-3.5 flex-shrink-0" />
                   </button>
                 ))}

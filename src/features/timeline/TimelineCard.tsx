@@ -4,6 +4,9 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Book, Quote, Info, X, ExternalLink } from "lucide-react";
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
+import { useTranslation } from "@/i18n/context";
+import { translateCategory, formatDateString } from "@/i18n/utils";
+import { getLocalizedEvent } from "@/i18n/content";
 
 interface BiblicalEvent {
   id: string;
@@ -35,12 +38,19 @@ interface TimelineCardProps {
 }
 
 export default function TimelineCard({ event, index }: TimelineCardProps) {
+  const { locale, t } = useTranslation();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  const localized = getLocalizedEvent(event as any, locale) as BiblicalEvent & { _fallback?: boolean };
+  const displayTitle = localized.title;
+  const displayDescription = localized.description;
+  const displayCategory = translateCategory(event.category, locale);
+  const displayDate = formatDateString(event.date, locale);
 
   return (
     <>
@@ -56,13 +66,13 @@ export default function TimelineCard({ event, index }: TimelineCardProps) {
         {/* PHASE 1: ATTENTION (Date & Title) */}
         <header data-aida="attention" className="flex flex-col gap-2 flex-shrink-0 min-h-0">
           <span className="text-xl md:text-2xl font-black bg-intent-action inline-block self-start px-3 py-1.5 border-structure border-black shadow-hard">
-            {event.date}
+            {displayDate}
           </span>
           <h2 
             style={{ display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' } as React.CSSProperties}
             className="text-2xl md:text-3xl lg:text-4xl leading-[0.9] text-text-main break-words uppercase font-black tracking-tighter hyphens-auto"
           >
-            {event.title}
+            {displayTitle}
           </h2>
         </header>
 
@@ -78,11 +88,16 @@ export default function TimelineCard({ event, index }: TimelineCardProps) {
  
           <div className="flex items-center gap-2 text-intent-attention font-black uppercase tracking-widest text-[11px] md:text-xs pr-8">
             <Book className="w-3.5 h-3.5 flex-shrink-0" />
-            <span className="truncate">{event.category}</span>
+            <span className="truncate">{displayCategory}</span>
           </div>
            
           <p className="text-sm md:text-[15px] leading-relaxed text-text-main font-medium break-words hyphens-auto">
-            {event.description}
+            {displayDescription}
+            {localized._fallback && locale === 'es' && (
+              <span className="ml-2 inline-flex text-[9px] font-black tracking-widest uppercase bg-black text-white px-1.5 py-0.5 align-middle" title={t("card.untranslatedTooltip")}>
+                {t("card.untranslatedBadge")}
+              </span>
+            )}
           </p>
       </section>
 
@@ -118,7 +133,7 @@ export default function TimelineCard({ event, index }: TimelineCardProps) {
                 <div className="md:w-1/3 bg-black flex items-center justify-center border-b-4 md:border-b-0 md:border-r-4 border-black min-h-[200px] md:min-h-0">
                   <img 
                     src={event.imageUrl || "/placeholder.svg"} 
-                    alt={event.title} 
+                    alt={displayTitle} 
                     className={`w-full h-full object-cover ${event.imageUrl ? "opacity-80" : "opacity-60 object-contain p-8 bg-white"}`}
                   />
                 </div>
@@ -127,10 +142,10 @@ export default function TimelineCard({ event, index }: TimelineCardProps) {
                 <div className="flex-1 p-8 md:p-12 overflow-y-auto">
                   <header className="mb-8">
                     <span className="text-intent-attention font-black tracking-widest text-xs uppercase mb-2 block">
-                      {event.date} • {event.category}
+                      {displayDate} • {displayCategory}
                     </span>
                     <h2 className="text-4xl md:text-6xl font-black uppercase tracking-tighter leading-none mb-4">
-                      {event.title}
+                      {displayTitle}
                     </h2>
                     <div className="h-2 w-24 bg-intent-action shadow-hard"></div>
                   </header>
@@ -145,7 +160,7 @@ export default function TimelineCard({ event, index }: TimelineCardProps) {
                   <div className="p-6 bg-white border-structure border-black shadow-hard mt-8">
                     <h4 className="text-lg font-black uppercase mb-4 flex items-center gap-2 text-intent-attention">
                       <ExternalLink className="w-5 h-5" />
-                      Versículo de Referencia
+                      {t("card.referenceVerse")}
                     </h4>
                     <p className="text-xl font-bold italic leading-relaxed">
                       "{event.verse}"
@@ -156,7 +171,7 @@ export default function TimelineCard({ event, index }: TimelineCardProps) {
                     <div className="p-6 bg-white border-structure border-black shadow-hard mt-6">
                       <h4 className="text-lg font-black uppercase mb-4 flex items-center gap-2 text-intent-attention">
                         <ExternalLink className="w-5 h-5" />
-                        Escrituras
+                        {t("card.scriptures")}
                       </h4>
                       <div className="flex flex-col gap-3">
                         {event.scriptures.map((s, idx) => (
@@ -178,7 +193,7 @@ export default function TimelineCard({ event, index }: TimelineCardProps) {
                     <div className="p-6 bg-white border-structure border-black shadow-hard mt-6">
                       <h4 className="text-lg font-black uppercase mb-4 flex items-center gap-2 text-intent-attention">
                         <ExternalLink className="w-5 h-5" />
-                        Eventos Relacionados
+                        {t("card.relatedEvents")}
                       </h4>
                       <div className="flex flex-wrap gap-2">
                         {event.related.map((r) => (
