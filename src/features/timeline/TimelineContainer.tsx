@@ -456,9 +456,9 @@ function TimelineContainerInner() {
       <TooltipProvider delayDuration={200}>
       <nav className={cn(
         "fixed top-0 left-0 right-0 z-50 p-2 md:p-3 flex items-center gap-2 transition-all duration-700",
-        isCalmMode ? "pointer-events-none" : "bg-canvas/90 backdrop-blur-xs border-b-structure border-black"
+        isCalmMode ? "pointer-events-none bg-transparent border-transparent" : "bg-canvas/90 backdrop-blur-xs border-b-structure border-black"
       )}>
-        <div className={cn("flex gap-2 items-center shrink-0 transition-opacity duration-700", isCalmMode && "opacity-0")}>
+        <div className={cn("flex gap-2 items-center shrink-0 transition-opacity duration-700", isCalmMode && "opacity-0 pointer-events-none")}>
           <Link href={`/${locale}`} className="btn-secondary flex items-center gap-1.5 bg-white text-xs px-2.5 py-2">
             <Home className="w-4 h-4" />
             <span className="hidden md:inline">{t("common.home")}</span>
@@ -475,13 +475,13 @@ function TimelineContainerInner() {
         </div>
 
         {viewMode === "timeline" && (
-          <div className="flex-1 min-w-0 max-w-[420px] mx-1 md:mx-2">
+          <div className={cn("flex-1 min-w-0 max-w-[420px] mx-1 md:mx-2 transition-opacity duration-700", isCalmMode && "opacity-0 pointer-events-none")}>
             <SearchBar value={searchQuery} onChange={setSearchQuery} count={filteredEvents.length} total={events.length} placeholder={locale === "es" ? "Buscar..." : "Search..."} />
           </div>
         )}
 
         {viewMode === "timeline" && (
-          <div className={cn("flex gap-1.5 md:gap-2 items-center shrink-0 ml-auto transition-opacity duration-700", isCalmMode && "opacity-0")}>
+          <div className={cn("flex gap-1.5 md:gap-2 items-center shrink-0 ml-auto transition-opacity duration-700", isCalmMode && "opacity-0 pointer-events-none")}>
             <Tooltip>
               <TooltipTrigger asChild>
                 <button
@@ -536,26 +536,28 @@ function TimelineContainerInner() {
               </TooltipTrigger>
               <TooltipContent side="bottom" className="bg-black text-white border-black">{t("common.scrollRight")}</TooltipContent>
             </Tooltip>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <button
-                  onClick={() => setIsCalmMode(!isCalmMode)}
-                  className={cn(
-                    "p-1.5 md:p-2 rounded-full border-2 border-black shadow-hard transition-all duration-500 group relative pointer-events-auto",
-                    isCalmMode 
-                      ? "bg-stone-800 text-stone-100 rotate-180 scale-110" 
-                      : "bg-white text-black hover:bg-intent-action hover:text-white"
-                  )}
-                  aria-label={isCalmMode ? t("common.exitCalm") : t("common.enterCalm")}
-                >
-                  {isCalmMode ? <EyeOff className="w-4 h-4" /> : <Wind className="w-4 h-4" />}
-                </button>
-              </TooltipTrigger>
-              <TooltipContent side="bottom" className="bg-black text-white border-black">
-                {isCalmMode ? t("common.exitCalm") : t("common.enterCalm")}
-              </TooltipContent>
-            </Tooltip>
           </div>
+        )}
+        {viewMode === "timeline" && (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                onClick={() => setIsCalmMode(!isCalmMode)}
+                className={cn(
+                  "p-1.5 md:p-2 rounded-full border-2 border-black shadow-hard transition-all duration-500 group relative pointer-events-auto shrink-0",
+                  isCalmMode 
+                    ? "bg-stone-800 text-stone-100 rotate-180 scale-110" 
+                    : "bg-white text-black hover:bg-intent-action hover:text-white"
+                )}
+                aria-label={isCalmMode ? t("common.exitCalm") : t("common.enterCalm")}
+              >
+                {isCalmMode ? <EyeOff className="w-4 h-4" /> : <Wind className="w-4 h-4" />}
+              </button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" className="bg-black text-white border-black">
+              {isCalmMode ? t("common.exitCalm") : t("common.enterCalm")}
+            </TooltipContent>
+          </Tooltip>
         )}
       </nav>
       </TooltipProvider>
