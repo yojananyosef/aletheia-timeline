@@ -1,4 +1,4 @@
-# Timeline Bíblico Interactivo
+# Alethia Timeline — Timeline Bíblico Interactivo
 
 **825 eventos desde la Creación hasta las profecías de Apocalipsis — explora la historia bíblica en orden.**
 
@@ -207,7 +207,7 @@ Capas AIDA: `data-aida="attention"` (ganchos masivos) → `interest` (cards) →
 
 ```bash
 # Clonar
-git clone <repo> && cd biblical-timeline
+git clone https://github.com/yojananyosef/alethia-timeline.git && cd alethia-timeline
 
 # Instalar (usa bun.lock)
 bun install
@@ -266,7 +266,7 @@ Env: no requiere `.env`. Puerto por defecto 3000 (`next dev`).
 ## Estructura de carpetas
 
 ```
-biblical-timeline/
+alethia-timeline/
 ├── public/placeholder.svg
 ├── src/app/                 # App Router
 ├── src/features/timeline/   # Dominio timeline
