@@ -14,7 +14,19 @@ interface BiblicalEvent {
   date: string;
   year: number;
   category: string;
+  era?: string;
+  eraDescription?: string;
   imageUrl?: string | null;
+  slug?: string;
+  period?: string;
+  dates?: string;
+  scriptures?: { reference: string; verses: { number: string; line: string }[] }[];
+  related?: { slug: string; title: string }[];
+  row?: number;
+  startdate?: number;
+  enddate?: number;
+  images?: string[];
+  videos?: string[];
 }
 
 interface TimelineCardProps {
@@ -36,15 +48,21 @@ export default function TimelineCard({ event, index }: TimelineCardProps) {
         initial={{ opacity: 0 }}
         whileInView={{ opacity: 1 }}
         viewport={{ once: false, margin: "200px" }}
-        style={{ contentVisibility: "auto" }}
-        className="snap-center flex-shrink-0 w-[85vw] md:w-[60vw] lg:w-[45vw] h-[70vh] min-h-[450px] max-h-[700px] flex flex-col gap-6"
+        style={{ 
+          contentVisibility: "auto",
+          transform: `rotate(${index % 3 === 0 ? '0.4deg' : index % 3 === 1 ? '-0.5deg' : '0.3deg'})`,
+        }}
+        className="snap-center flex-shrink-0 w-[85vw] md:w-[60vw] lg:w-[45vw] min-h-[320px] h-auto flex flex-col gap-3 self-start"
       >
         {/* PHASE 1: ATTENTION (Date & Title) */}
-        <header data-aida="attention" className="flex flex-col gap-2 flex-shrink-0">
-          <span className="text-3xl md:text-5xl font-black bg-intent-action inline-block self-start px-4 py-2 border-structure border-black shadow-hard">
+        <header data-aida="attention" className="flex flex-col gap-2 flex-shrink-0 min-h-0">
+          <span className="text-xl md:text-2xl font-black bg-intent-action inline-block self-start px-3 py-1.5 border-structure border-black shadow-hard">
             {event.date}
           </span>
-          <h2 className="text-4xl md:text-6xl lg:text-7xl leading-[0.9] text-text-main break-words uppercase font-black tracking-tighter">
+          <h2 
+            style={{ display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' } as React.CSSProperties}
+            className="text-2xl md:text-3xl lg:text-4xl leading-[0.9] text-text-main break-words uppercase font-black tracking-tighter hyphens-auto"
+          >
             {event.title}
           </h2>
         </header>
@@ -53,32 +71,22 @@ export default function TimelineCard({ event, index }: TimelineCardProps) {
         <section 
           data-aida="interest"
           onClick={() => setIsModalOpen(true)}
-          className="flex-1 flex flex-col gap-4 bg-white border-structure border-black shadow-hard p-6 md:p-8 overflow-hidden cursor-pointer group hover:bg-canvas transition-colors relative"
+          className="flex flex-col gap-4 bg-white border-structure border-black shadow-hard p-5 md:p-7 cursor-pointer group hover:bg-canvas transition-colors relative"
         >
-          <div className="absolute top-4 right-4 p-2 bg-white border-2 border-black shadow-hard group-hover:bg-intent-attention group-hover:text-white transition-all z-10">
-            <Info className="w-5 h-5" />
+          <div className="absolute top-3 right-3 p-1.5 bg-white border-2 border-black shadow-hard group-hover:bg-intent-attention group-hover:text-white transition-all z-10">
+            <Info className="w-4 h-4" />
           </div>
-
-          <div className="flex items-center gap-2 text-intent-attention font-black uppercase tracking-widest text-xs md:text-sm">
-            <Book className="w-4 h-4" />
-            {event.category}
+ 
+          <div className="flex items-center gap-2 text-intent-attention font-black uppercase tracking-widest text-[11px] md:text-xs pr-8">
+            <Book className="w-3.5 h-3.5 flex-shrink-0" />
+            <span className="truncate">{event.category}</span>
           </div>
-          
-          <div className="flex-1 flex flex-col justify-center">
-          <p className="text-lg md:text-xl lg:text-2xl leading-tight md:leading-snug text-text-main font-medium line-clamp-[10]">
+           
+          <p className="text-sm md:text-[15px] leading-relaxed text-text-main font-medium break-words hyphens-auto">
             {event.description}
           </p>
-        </div>
       </section>
 
-        {/* PHASE 4: ACTION (Navigation Guide) */}
-        <footer 
-          data-aida="action"
-          className="flex justify-between items-center text-[10px] font-black tracking-[0.3em] uppercase opacity-40 flex-shrink-0"
-        >
-          <span>Click para ver más</span>
-          <span>EVENTO {index + 1}</span>
-        </footer>
       </motion.article>
 
       {/* EVENT MODAL - PORTALED to Body to avoid z-index/transform issues */}
@@ -107,19 +115,17 @@ export default function TimelineCard({ event, index }: TimelineCardProps) {
                   <X className="w-8 h-8" />
                 </button>
 
-                {/* Image Section (if available) */}
-                {event.imageUrl && (
-                  <div className="md:w-1/3 bg-black flex items-center justify-center border-b-4 md:border-b-0 md:border-r-4 border-black">
-                    <img 
-                      src={event.imageUrl} 
-                      alt={event.title} 
-                      className="w-full h-full object-cover opacity-80"
-                    />
-                  </div>
-                )}
+                {/* Image Section - placeholder si no hay imageUrl */}
+                <div className="md:w-1/3 bg-black flex items-center justify-center border-b-4 md:border-b-0 md:border-r-4 border-black min-h-[200px] md:min-h-0">
+                  <img 
+                    src={event.imageUrl || "/placeholder.svg"} 
+                    alt={event.title} 
+                    className={`w-full h-full object-cover ${event.imageUrl ? "opacity-80" : "opacity-60 object-contain p-8 bg-white"}`}
+                  />
+                </div>
 
                 {/* Content Section */}
-                <div className={`flex-1 p-8 md:p-12 overflow-y-auto ${!event.imageUrl ? 'w-full' : ''}`}>
+                <div className="flex-1 p-8 md:p-12 overflow-y-auto">
                   <header className="mb-8">
                     <span className="text-intent-attention font-black tracking-widest text-xs uppercase mb-2 block">
                       {event.date} • {event.category}
@@ -146,6 +152,44 @@ export default function TimelineCard({ event, index }: TimelineCardProps) {
                       "{event.verse}"
                     </p>
                   </div>
+
+                  {event.scriptures && event.scriptures.length > 0 && (
+                    <div className="p-6 bg-white border-structure border-black shadow-hard mt-6">
+                      <h4 className="text-lg font-black uppercase mb-4 flex items-center gap-2 text-intent-attention">
+                        <ExternalLink className="w-5 h-5" />
+                        Escrituras
+                      </h4>
+                      <div className="flex flex-col gap-3">
+                        {event.scriptures.map((s, idx) => (
+                          <div key={`${s.reference}-${idx}`} className="border-l-4 border-intent-action pl-4">
+                            <p className="font-black text-sm uppercase tracking-widest mb-1">{s.reference}</p>
+                            {s.verses.map((v, vi) => (
+                              <p key={vi} className="text-sm leading-relaxed">
+                                <span className="font-black mr-2">{v.number}.</span>
+                                <span>{v.line}</span>
+                              </p>
+                            ))}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {event.related && event.related.length > 0 && (
+                    <div className="p-6 bg-white border-structure border-black shadow-hard mt-6">
+                      <h4 className="text-lg font-black uppercase mb-4 flex items-center gap-2 text-intent-attention">
+                        <ExternalLink className="w-5 h-5" />
+                        Eventos Relacionados
+                      </h4>
+                      <div className="flex flex-wrap gap-2">
+                        {event.related.map((r) => (
+                          <span key={r.slug} className="inline-flex text-[10px] font-black tracking-widest uppercase bg-canvas border-2 border-black px-2 py-1">
+                            → {r.title}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               </motion.div>
             </div>

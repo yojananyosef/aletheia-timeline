@@ -21,6 +21,17 @@ interface BiblicalEvent {
   category: string;
   era: string;
   eraDescription: string;
+  slug?: string;
+  period?: string;
+  dates?: string;
+  scriptures?: { reference: string; verses: { number: string; line: string }[] }[];
+  related?: { slug: string; title: string }[];
+  row?: number;
+  startdate?: number;
+  enddate?: number;
+  imageUrl: string | null;
+  images?: string[];
+  videos?: string[];
 }
 
 interface Era {
@@ -378,7 +389,7 @@ export default function TimelineContainer() {
             <div 
               ref={containerRef}
               className={cn(
-                "flex-1 overflow-x-auto overflow-y-hidden snap-x snap-mandatory flex items-center gap-[5vw] px-[10vw] no-scrollbar pb-24 transition-all duration-1000",
+                "flex-1 overflow-x-auto overflow-y-hidden snap-x snap-mandatory flex items-start pt-2 gap-[5vw] px-[10vw] no-scrollbar pb-20 md:pb-24 transition-all duration-1000",
                 isCalmMode ? "gap-[15vw] brightness-95 grayscale-[0.3]" : ""
               )}
             >
