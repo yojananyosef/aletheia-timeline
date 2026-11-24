@@ -1,7 +1,7 @@
 const en = {
   metadata: {
-    title: "Interactive Biblical Timeline | NAAS v2.1",
-    description: "Explore biblical history with a high-impact cognitive architecture. 825 events from creation to Revelation prophecies.",
+    title: "Interactive Biblical Timeline",
+    description: "825 events from Creation to the Revelation prophecies. Explore biblical history in order, era by era.",
   },
   common: {
     home: "HOME",

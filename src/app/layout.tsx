@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Space_Grotesk, Lexend } from "next/font/google";
 import "@/styles/globals.css";
 
@@ -6,6 +7,26 @@ const spaceGrotesk = Space_Grotesk({
   variable: "--font-display",
   weight: ["300", "400", "500", "600", "700"],
 });
+
+export const metadata: Metadata = {
+  metadataBase: new URL("https://timeline.johan.cl"),
+  title: {
+    default: "Aletheia Timeline",
+    template: "%s · Aletheia Timeline",
+  },
+  description:
+    "825 eventos desde la Creación hasta las profecías de Apocalipsis. Explora la historia bíblica en orden, era por era.",
+  openGraph: {
+    type: "website",
+    siteName: "Aletheia Timeline",
+    locale: "es_CL",
+    alternateLocale: ["en_US"],
+    title: "Aletheia Timeline",
+    description:
+      "825 eventos desde la Creación hasta las profecías de Apocalipsis. Explora la historia bíblica en orden, era por era.",
+  },
+  twitter: { card: "summary_large_image" },
+};
 
 const lexend = Lexend({
   subsets: ["latin"],

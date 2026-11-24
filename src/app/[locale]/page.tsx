@@ -14,6 +14,10 @@ export default function Home() {
       </div>
       <section data-aida="attention" className="flex-1 flex flex-col items-center justify-center w-full px-6 py-12 text-center">
         <div className="flex flex-col items-center gap-6 md:gap-8 max-w-[900px] w-full">
+          <span className="text-[11px] md:text-xs font-black uppercase tracking-[0.32em] opacity-60">
+            Aletheia <span className="text-intent-attention">Timeline</span>
+          </span>
+
           <span className="inline-flex bg-(--accent-attention) border-structure border-(--border-color) shadow-[4px_4px_0_0_var(--border-color)] px-4 py-2 text-xs font-black tracking-[0.18em] uppercase">
             {t("home.badge")}
           </span>

@@ -459,6 +459,12 @@ function TimelineContainerInner() {
         isCalmMode ? "pointer-events-none bg-transparent border-transparent" : "bg-canvas/90 backdrop-blur-xs border-b-structure border-black"
       )}>
         <div className={cn("flex gap-2 items-center shrink-0 transition-opacity duration-700", isCalmMode && "opacity-0 pointer-events-none")}>
+          <Link
+            href={`/${locale}`}
+            className="hidden xl:inline-flex items-baseline gap-1 pl-1 pr-2 text-[10px] font-black uppercase tracking-[0.24em]"
+          >
+            Aletheia <span className="text-intent-attention">Timeline</span>
+          </Link>
           <Link href={`/${locale}`} className="btn-secondary flex items-center gap-1.5 bg-white text-xs px-2.5 py-2">
             <Home className="w-4 h-4" />
             <span className="hidden md:inline">{t("common.home")}</span>

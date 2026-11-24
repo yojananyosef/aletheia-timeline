@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
         en: "/en",
         "x-default": "/es",
       },
-      canonical: `/${locale}`,
+      canonical: `/${locale}`,  // resuelto contra metadataBase
     },
   };
 }

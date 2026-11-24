@@ -19,7 +19,7 @@ Si necesitas la descripción legacy completa, consulta el historial `git log --f
 
 ---
 
-# Timeline Bíblico Interactivo - NAAS v2.1 (vigente)
+# Aletheia Timeline — Timeline Bíblico Interactivo (vigente)
 
 Este proyecto es un timeline bíblico interactivo construido con **Next.js 16**, siguiendo la arquitectura **Screaming Architecture** y el sistema de diseño **NAAS v2.1** (Neo-AIDA Accessible System). Ver `README.md` para instrucciones de instalación, stack exacto y modelo de datos.
 

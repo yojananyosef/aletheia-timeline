@@ -1,7 +1,7 @@
 const es = {
   metadata: {
-    title: "Timeline Bíblico Interactivo | NAAS v2.1",
-    description: "Explora la historia bíblica con una arquitectura cognitiva de alto impacto. 825 eventos desde la creación hasta las profecías de Apocalipsis.",
+    title: "Timeline bíblico interactivo",
+    description: "825 eventos desde la creación hasta las profecías de Apocalipsis. Explora la historia bíblica en orden, era por era.",
   },
   common: {
     home: "INICIO",
