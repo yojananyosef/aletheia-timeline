@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-const base = "https://timeline.johan.cl";
+const base = process.env.NEXT_PUBLIC_SITE_URL ?? "https://timeline.johan.cl";
 const lastModified = new Date();
 
 export default function sitemap(): MetadataRoute.Sitemap {

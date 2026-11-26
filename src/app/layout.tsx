@@ -8,8 +8,11 @@ const spaceGrotesk = Space_Grotesk({
   weight: ["300", "400", "500", "600", "700"],
 });
 
+const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://timeline.johan.cl";
+
 export const metadata: Metadata = {
-  metadataBase: new URL("https://timeline.johan.cl"),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "Aletheia Timeline",
     template: "%s · Aletheia Timeline",

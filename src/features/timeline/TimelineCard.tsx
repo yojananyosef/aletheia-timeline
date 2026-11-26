@@ -9,6 +9,7 @@ import { translateCategory, formatDateString } from "@/i18n/utils";
 import { getLocalizedEvent } from "@/i18n/content";
 import { useFavorites } from "@/features/favorites/FavoritesContext";
 import { highlight } from "@/features/search/SearchBar";
+import { withBase } from "@/lib/base-path";
 
 interface BiblicalEvent {
   id: string;
@@ -157,7 +158,7 @@ export default function TimelineCard({ event, index, searchQuery = "" }: Timelin
                 {/* Image Section - placeholder adaptativo (sin externas). Futuro: /images/{slug}.jpg */}
                 <div className="w-full md:w-[42%] lg:w-[420px] shrink-0 bg-white flex items-center justify-center border-b-4 md:border-b-0 md:border-r-4 border-black p-6 md:p-8 min-h-[220px] md:min-h-[420px] aspect-[16/10] md:aspect-auto">
                   <img 
-                    src="/placeholder.svg" 
+                    src={withBase("/placeholder.svg")} 
                     alt={displayTitle} 
                     className="w-full h-auto max-h-[32vh] md:max-h-[52vh] max-w-[340px] md:max-w-full object-contain opacity-60"
                     loading="lazy"
