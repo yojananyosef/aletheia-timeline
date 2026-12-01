@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Space_Grotesk, Lexend } from "next/font/google";
 import "@/styles/globals.css";
+import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
@@ -45,6 +46,7 @@ export default function RootLayout({
   return (
     <html lang="es">
       <body className={`${spaceGrotesk.variable} ${lexend.variable} font-body antialiased selection:bg-intent-action selection:text-text-main`}>
+        <ServiceWorkerRegister />
         <main className="min-h-screen flex flex-col">{children}</main>
       </body>
     </html>
