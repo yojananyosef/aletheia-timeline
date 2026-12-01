@@ -11,9 +11,11 @@ const spaceGrotesk = Space_Grotesk({
 
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://timeline.johan.cl";
+const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
+  manifest: `${BASE_PATH}/manifest.webmanifest`,
   title: {
     default: "Aletheia Timeline",
     template: "%s · Aletheia Timeline",
