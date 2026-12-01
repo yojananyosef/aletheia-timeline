@@ -2,7 +2,7 @@ name: Publicar en GitHub Pages
 
 on:
   push:
-    branches: [master, pages-static]
+    branches: [main, pages-static]
   workflow_dispatch:
 
 permissions:
