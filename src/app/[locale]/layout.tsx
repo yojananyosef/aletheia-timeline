@@ -16,11 +16,11 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     description: dict.metadata.description,
     alternates: {
       languages: {
-        es: "/es",
-        en: "/en",
-        "x-default": "/es",
+        es: "/es/",
+        en: "/en/",
+        "x-default": "/es/",
       },
-      canonical: `/${locale}`,  // resuelto contra metadataBase
+      canonical: `/${locale}/`,  // resuelto contra metadataBase
     },
   };
 }
