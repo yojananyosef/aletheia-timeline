@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Space_Grotesk, Lexend } from "next/font/google";
 import "@/styles/globals.css";
+import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
@@ -8,8 +9,11 @@ const spaceGrotesk = Space_Grotesk({
   weight: ["300", "400", "500", "600", "700"],
 });
 
+const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://timeline.johan.cl";
+
 export const metadata: Metadata = {
-  metadataBase: new URL("https://timeline.johan.cl"),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "Aletheia Timeline",
     template: "%s · Aletheia Timeline",
@@ -42,6 +46,7 @@ export default function RootLayout({
   return (
     <html lang="es">
       <body className={`${spaceGrotesk.variable} ${lexend.variable} font-body antialiased selection:bg-intent-action selection:text-text-main`}>
+        <ServiceWorkerRegister />
         <main className="min-h-screen flex flex-col">{children}</main>
       </body>
     </html>

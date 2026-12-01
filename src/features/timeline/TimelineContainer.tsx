@@ -8,9 +8,18 @@ import { ChevronLeft, ChevronRight, Home, LayoutGrid, Wind, Eye, EyeOff, Star } 
 import Link from "next/link";
 import TimeScale from "./TimeScale";
 import { useTranslation } from "@/i18n/context";
-import { translateEra } from "@/i18n/utils";
-import { getLocalizedEvent } from "@/i18n/content";
-import { translateCategory } from "@/i18n/utils";
+import {
+  translateEra,
+  translateCategory,
+  translateEraDescription,
+  formatDateString,
+} from "@/i18n/utils";
+import {
+  getLocalizedEvent,
+  localizeEvents,
+  type LocalizableEvent,
+} from "@/i18n/content";
+import eventsData from "@/data/events.json";
 import { FavoritesProvider, useFavorites } from "@/features/favorites/FavoritesContext";
 import { FavoritesDrawer } from "@/features/favorites/FavoritesDrawer";
 import SearchBar from "@/features/search/SearchBar";
@@ -151,25 +160,26 @@ function TimelineContainerInner() {
   }, [eras, filteredEvents, searchQuery, favoritesOnly]);
 
   useEffect(() => {
-    async function fetchEvents() {
-      try {
-        // locale-aware fetch; fallback to cookie/accept-language if no param
-        const langQuery = locale ? `?lang=${locale}` : "";
-        const res = await fetch(`/api/events${langQuery}`);
-        const data = await res.json();
-        const sortedData = data.sort((a: BiblicalEvent, b: BiblicalEvent) => a.year - b.year);
-        setEvents(sortedData);
-        if (sortedData.length > 0) {
-          setActiveEra(sortedData[0].era);
-          setCurrentYear(sortedData[0].year);
-        }
-      } catch (error) {
-        console.error("Failed to fetch events", error);
-      } finally {
-        setLoading(false);
-      }
+    // Export estático: el corpus viaja con la app, sin depender de /api/events.
+    const data = (localizeEvents(
+      eventsData as unknown as LocalizableEvent[],
+      locale,
+    ) as unknown as BiblicalEvent[])
+      .map((event) => ({
+        ...event,
+        category: translateCategory(event.category, locale),
+        era: translateEra(event.era, locale),
+        eraDescription: translateEraDescription(event.era, locale),
+        date: formatDateString(event.date, locale),
+        dates: event.dates ? formatDateString(event.dates, locale) : event.dates,
+      }))
+      .sort((a, b) => a.year - b.year);
+    setEvents(data);
+    if (data.length > 0) {
+      setActiveEra(data[0].era);
+      setCurrentYear(data[0].year);
     }
-    fetchEvents();
+    setLoading(false);
   }, [locale]);
 
   // Progress + wheel horizontal — con poll para esperar montaje tras motion
